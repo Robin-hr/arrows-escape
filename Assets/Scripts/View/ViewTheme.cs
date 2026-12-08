@@ -120,15 +120,15 @@ namespace ArrowEscape.View
         /// <summary>The soft cell circle's radius in texture-normalized units.</summary>
         public const float DotRadius = 0.42f;
         /// <summary>Default left and right screen margins.</summary>
-        public const float SideMargin = 0.05f;
+        public const float SideMargin = 0.07f;
         /// <summary>Default reserved area above the board.</summary>
         public const float TopMargin = 0.15f;
         /// <summary>Default reserved area below the board.</summary>
         public const float BottomMargin = 0.16f;
         /// <summary>Largest supported margin fraction, including safe-area insets.</summary>
         public const float MaxMargin = 0.45f;
-        /// <summary>Total extra board span per axis, split equally between edges.</summary>
-        public const float PaddingCells = 0.5f;
+        /// <summary>Total extra board span per axis, split equally between edges (Step 18: room for the board card margin).</summary>
+        public const float PaddingCells = 1.6f;
         /// <summary>The camera sits behind the board and looks along positive z.</summary>
         public const float CameraZ = -10f;
         /// <summary>High-contrast HUD lettering on the paper background.</summary>

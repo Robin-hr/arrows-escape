@@ -217,7 +217,8 @@ namespace ArrowEscape.UI
             for (int w = first / JourneyLayout.WorldSize; w <= last / JourneyLayout.WorldSize + 1 && used < BannerPool; w++)
             {
                 int start = w * JourneyLayout.WorldSize; if (start < first - 2 || start > last + 2 || start >= tiles.Count) continue;
-                float t = start - 0.5f; float side = JourneyLayout.X(t) >= 0 ? -1 : 1;
+                // World 1 starts at the bottom of the road, behind the PLAY button: its banner sits beside levels 2-3 instead.
+                float t = w == 0 ? start + 1.6f : start - 0.5f; float side = JourneyLayout.X(t) >= 0 ? -1 : 1;
                 banners[used].anchoredPosition = new Vector2(side * 290, JourneyLayout.Y(t));
                 if (bannerWorld[used] != w) { bannerWorld[used] = w; bannerTexts[used].text = "WORLD " + (w + 1) + "\n" + JourneyLayout.WorldName(w + 1); }
                 if (!banners[used].gameObject.activeSelf) banners[used].gameObject.SetActive(true);

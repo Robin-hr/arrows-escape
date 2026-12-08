@@ -19,7 +19,7 @@ namespace ArrowEscape.EditorTools
         /// <summary>Store name shown under the icon.</summary>
         public const string ProductName = "Arrows Keymaster";
         /// <summary>Publisher name.</summary>
-        public const string CompanyName = "Hebrus Robin";
+        public const string CompanyName = "Sensetronix";
         /// <summary>Package / bundle identifier.</summary>
         public const string ApplicationId = "com.hebrusrobin.arrowskeymaster";
 
@@ -71,9 +71,9 @@ namespace ArrowEscape.EditorTools
         }
 
         /// <summary>Release version shown in stores and in the APK.</summary>
-        public const string Version = "0.4.0";
+        public const string Version = "0.5.0";
         /// <summary>Android version code (increase for every upload).</summary>
-        public const int AndroidVersionCode = 4;
+        public const int AndroidVersionCode = 5;
 
         // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (world ranking) and edge-to-edge drawing,
         // iOS full screen, desktop portrait windows that can be resized.

@@ -6,6 +6,7 @@ namespace ArrowEscape.View
     /// Dark arrows (Classic Ink and the dark-bodied skins) sit on soft paper tinted with the skin's own hue;
     /// bright and glowing arrows sit on a deep shade of their hue. Each level shifts the shade a little.
     /// Night mode moves light-board styles onto their deep board (Classic Ink then turns light).
+    /// Step 18: deep boards blend the skin hue into the brand navy.
     /// </summary>
     public static class SkinBackdrop
     {
@@ -22,8 +23,8 @@ namespace ArrowEscape.View
         /// <summary>Classic night boards (deep plum, ink and teal greys).</summary>
         public static readonly Color32[] ClassicNight =
         {
-            new Color32(30, 24, 38, 255), new Color32(22, 27, 38, 255), new Color32(20, 32, 32, 255), new Color32(36, 26, 30, 255),
-            new Color32(26, 28, 34, 255), new Color32(34, 30, 22, 255), new Color32(24, 22, 40, 255), new Color32(18, 30, 26, 255),
+            new Color32(22, 26, 48, 255), new Color32(18, 28, 46, 255), new Color32(20, 30, 42, 255), new Color32(28, 24, 46, 255),
+            new Color32(16, 24, 40, 255), new Color32(26, 28, 50, 255), new Color32(20, 22, 44, 255), new Color32(16, 30, 40, 255),
         };
         private static readonly float[] HueSteps = { 0, 14, -14, 28, -28, 7, -7, 21 };
         private static readonly float[] ValueSteps = { 0, .012f, -.01f, .006f, -.016f, .018f, -.004f, .01f };
@@ -42,8 +43,11 @@ namespace ArrowEscape.View
             var skin = ArrowSkinRegistry.Find(id);
             if (skin == null) return lightBoard ? ClassicPaper[i] : ClassicNight[i];
             Color.RGBToHSV(HueSource(skin, lightBoard), out float h, out _, out _);
-            h = Mathf.Repeat(h + HueSteps[i] / 360f, 1f);
-            return lightBoard ? Color.HSVToRGB(h, .075f, .978f + ValueSteps[i] * .3f) : Color.HSVToRGB(h, .5f, .125f + ValueSteps[i]);
+            if (lightBoard) return Color.HSVToRGB(Mathf.Repeat(h + HueSteps[i] / 360f, 1f), .075f, .978f + ValueSteps[i] * .3f);
+            // Step 18: deep boards stay in the brand's night family (blue -> indigo -> violet). The skin's glow hue picks
+            // its place in that range, so every style keeps its own board while warm glows never sit on muddy olive/brown.
+            float cool = Mathf.Repeat((215f + h * 75f + HueSteps[i] * .5f) / 360f, 1f);
+            return Color.HSVToRGB(cool, .66f, .17f + ValueSteps[i]);
         }
 
         /// <summary>The arrow colour a reader sees against the board (the darker one on light boards, the brighter glow on dark).</summary>

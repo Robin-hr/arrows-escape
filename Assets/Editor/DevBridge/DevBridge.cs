@@ -38,6 +38,8 @@ namespace ArrowEscape.DevBridge
             CompilationPipeline.compilationStarted += _ => Write("compile-status.txt", "compiling " + Now);
             CompilationPipeline.compilationFinished += _ => Write("compile-status.txt", "finished " + Now);
             CompilationPipeline.assemblyCompilationFinished += OnAssemblyCompiled;
+            // Step 18: every warning, error and exception (with its first stack lines) goes to console.txt for play-test audits.
+            Application.logMessageReceivedThreaded += OnLog;
             Write("ready.txt", Now);
         }
 
@@ -51,6 +53,13 @@ namespace ArrowEscape.DevBridge
         private static void Append(string file, string text)
         {
             try { File.AppendAllText(Path.Combine(Dir, file), text + Environment.NewLine); } catch (Exception) { }
+        }
+
+        private static void OnLog(string message, string stack, LogType type)
+        {
+            if (type == LogType.Log) return;
+            string head = stack ?? ""; int cut = 0; for (int i = 0, lines = 0; i < head.Length && lines < 4; i++) if (head[i] == '\n') { lines++; cut = i; }
+            Append("console.txt", Now + " " + type + ": " + message + (cut > 0 ? Environment.NewLine + "    " + head.Substring(0, cut).Replace("\n", Environment.NewLine + "    ") : ""));
         }
 
         private static void OnAssemblyCompiled(string assembly, CompilerMessage[] messages)

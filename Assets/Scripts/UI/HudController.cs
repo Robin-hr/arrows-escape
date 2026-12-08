@@ -85,6 +85,9 @@ namespace ArrowEscape.UI
             Camera camera = canvas.renderMode == RenderMode.ScreenSpaceOverlay ? null : canvas.worldCamera;
             // Step 17: an open tools tray is modal; a tap outside it closes the tray and never reaches the board.
             if (Hud.ToolsOpen) { if (!Contains(Hud.ToolsTray, screenPosition, camera) && !Contains(Hud.ToolsButton.transform as RectTransform, screenPosition, camera)) Hud.SetToolsOpen(false); return true; }
+            // Step 18: the top and bottom cards themselves block taps too (a zoomed board can slide under them).
+            if ((Hud.TopCard != null && RectTransformUtility.RectangleContainsScreenPoint(Hud.TopCard, screenPosition, camera)) ||
+                (Hud.BottomCard != null && RectTransformUtility.RectangleContainsScreenPoint(Hud.BottomCard, screenPosition, camera))) return true;
             return Contains(Hud.PauseButton.transform as RectTransform, screenPosition, camera) || Contains(Hud.NightButton.transform as RectTransform, screenPosition, camera) ||
                 Contains(Hud.UndoButton.transform as RectTransform, screenPosition, camera) ||
                 Contains(Hud.HintButton.transform as RectTransform, screenPosition, camera) ||

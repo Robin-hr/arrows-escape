@@ -11,7 +11,7 @@ namespace ArrowEscape.Core
         /// <summary>Vertical distance between consecutive levels.</summary>
         public const float Spacing = 220f;
         /// <summary>Space below level 1.</summary>
-        public const float Bottom = 300f;
+        public const float Bottom = 430f;
         /// <summary>Space above the last level.</summary>
         public const float Top = 460f;
         /// <summary>Largest sideways swing of the road.</summary>
