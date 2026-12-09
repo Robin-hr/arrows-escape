@@ -5,24 +5,25 @@ using UnityEngine.UI;
 namespace ArrowEscape.UI
 {
     /// <summary>
-    /// Neon snake-arrow loading element: a 7x7 puzzle tile that solves itself. One mesh, no material or texture,
+    /// Candy snake-arrow loading element: a 7x7 puzzle tile that solves itself. One mesh, no material or texture,
     /// works at any size (startup, level start, profile). Driven by unscaled time so pause never freezes it.
     /// </summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class SnakeLoaderGraphic : MaskableGraphic
     {
         private const float ViewUnits = 7.6f, Corner = 0.9f, LineWidth = 0.24f, GlowWidth = 0.62f, CoreWidth = 0.08f;
+        // Candy Pop (Step 19): grape, honey, mint and bubblegum arrows on a white tile with a lavender edge.
         private static readonly Color32[] Palette =
         {
-            new Color32(63, 196, 255, 255),  // cyan
-            new Color32(255, 184, 31, 255),  // yellow
-            new Color32(82, 224, 90, 255),   // green
-            new Color32(255, 79, 139, 255),  // pink
-            new Color32(255, 255, 255, 255), // blocker flash
+            new Color32(108, 92, 231, 255),  // grape
+            new Color32(255, 170, 0, 255),   // honey
+            new Color32(24, 185, 120, 255),  // mint
+            new Color32(255, 79, 163, 255),  // bubblegum
+            new Color32(255, 214, 92, 255),  // blocker flash
         };
-        private static readonly Color32 TileFill = new Color32(11, 16, 64, 240);
-        private static readonly Color32 TileEdge = new Color32(56, 225, 255, 255);
-        private static readonly Color32 Dot = new Color32(120, 110, 220, 150);
+        private static readonly Color32 TileFill = new Color32(255, 255, 255, 255);
+        private static readonly Color32 TileEdge = new Color32(226, 217, 255, 255);
+        private static readonly Color32 Dot = new Color32(196, 184, 240, 200);
 
         private SnakeLoaderModel model;
         private float[] xs, ys, sx, sy;
@@ -84,7 +85,7 @@ namespace ArrowEscape.UI
             Color32 baseColor = Palette[model.ColorSlot(i)];
             int n = model.GetBody(i, xs, ys);
             float width = pass == 0 ? GlowWidth : pass == 1 ? LineWidth : CoreWidth;
-            float alpha = pass == 0 ? 0.28f : pass == 1 ? 1f : 0.55f;
+            float alpha = pass == 0 ? 0.16f : pass == 1 ? 1f : 0.55f;
             Color32 c = pass == 2 ? new Color32(255, 255, 255, 255) : baseColor;
             c.a = (byte)Mathf.Clamp(Mathf.RoundToInt(255 * alpha * op * color.a), 0, 255);
             // Rounded bends like the game's arrows: fillet every corner, then draw clipped segments with round joints.

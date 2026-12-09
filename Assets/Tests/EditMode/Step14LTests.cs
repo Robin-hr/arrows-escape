@@ -56,7 +56,7 @@ namespace ArrowEscape.Tests
             {
                 var menu = scene.Flow.MainMenu;
                 Assert.That(((RectTransform)menu.PlayButton.transform).sizeDelta, Is.EqualTo(((RectTransform)menu.JourneyButton.transform).sizeDelta));
-                foreach (var button in new[] { menu.LevelsButton, menu.ShopButton, menu.RankingButton, menu.SettingsButton, menu.DailyButton, menu.RewardsButton, menu.JourneyButton })
+                foreach (var button in new[] { menu.LevelsButton, menu.ShopButton, menu.SettingsButton, menu.DailyButton, menu.RewardsButton, menu.JourneyButton })
                 {
                     var icon = button.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>();
                     Assert.That(icon.sprite, Is.Not.Null, button.name); Assert.That(icon.sprite.name, Does.StartWith("Icons3D/"), button.name);

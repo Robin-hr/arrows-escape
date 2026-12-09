@@ -8,5 +8,7 @@ namespace ArrowEscape.UI
     {
         /// <summary>Current provider; AppFlowController installs the placeholder when none is set.</summary>
         public static IRewardedAds Service { get; set; }
+        /// <summary>The in-game stand-in ad, used by a real network whenever it has no video ready (or the device is offline).</summary>
+        public static IRewardedAds Fallback { get; set; }
     }
 }

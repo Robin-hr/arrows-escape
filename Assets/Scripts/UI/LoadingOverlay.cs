@@ -61,15 +61,15 @@ namespace ArrowEscape.UI
             group = Root.gameObject.AddComponent<CanvasGroup>(); group.blocksRaycasts = true; group.interactable = true;
 
             dim = UiFactory.Rect("Dim", Root, Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
-            UiFactory.Stretch(dim.rectTransform); dim.color = new Color(0.02f, 0.024f, 0.1f, 0.94f); dim.raycastTarget = true;
-            // Same animated neon backdrop as the home page (warp streaks + scrolling grid).
+            UiFactory.Stretch(dim.rectTransform); dim.color = new Color(0.45f, 0.38f, 0.92f, 0.93f); dim.raycastTarget = true;
+            // Same candy sky as the home page.
             startupLayer = UiFactory.Rect("StartupBackground", Root, Vector2.zero, Vector2.zero); UiFactory.Stretch(startupLayer); startupLayer.SetSiblingIndex(dim.transform.GetSiblingIndex() + 1);
             var blocker = startupLayer.gameObject.AddComponent<UnityEngine.UI.Image>(); blocker.color = BrandArt.Space; blocker.raycastTarget = true;
             var startupBackdrop = startupLayer.gameObject.AddComponent<NeonMenuBackground>(); startupBackdrop.Build(startupLayer); background = startupBackdrop.Image;
             dim.transform.SetAsFirstSibling();
 
             logo = UiFactory.Rect("Logo", Root, new Vector2(1000, 491), Vector2.zero).gameObject.AddComponent<UnityEngine.UI.RawImage>();
-            logo.texture = BrandArt.Texture("arrows_keymaster_logo"); logo.raycastTarget = false;
+            logo.texture = BrandArt.Texture("arrows_escape_logo"); logo.raycastTarget = false;
             logo.rectTransform.anchorMin = logo.rectTransform.anchorMax = new Vector2(0.5f, 0.69f);
             if (logo.texture == null) logo.color = new Color(1, 1, 1, 0);
 
@@ -78,8 +78,9 @@ namespace ArrowEscape.UI
             NeonKit.Panel(loaderPanel.gameObject.AddComponent<UnityEngine.UI.Image>(), NeonKit.Cyan).raycastTarget = false;
             loaderPanel.GetComponent<UnityEngine.UI.Image>().raycastTarget = false;
             loaderRect = UiFactory.Rect("SnakeLoader", Root, new Vector2(520, 520), Vector2.zero);
-            Loader = loaderRect.gameObject.AddComponent<SnakeLoaderGraphic>(); Loader.DrawTile = false;
-            Caption = BrandArt.Text("Caption", Root, "LOADING", 40, new Vector2(900, 70), Vector2.zero, BrandArt.Lavender);
+            // Candy Pop: the puzzle plays on its own white tile inside the violet candy card.
+            Loader = loaderRect.gameObject.AddComponent<SnakeLoaderGraphic>(); Loader.DrawTile = true;
+            Caption = BrandArt.Text("Caption", Root, "LOADING", 40, new Vector2(900, 70), Vector2.zero, Color.white);
             captionRect = Caption.rectTransform;
             Root.gameObject.SetActive(false);
         }

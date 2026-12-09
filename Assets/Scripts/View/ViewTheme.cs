@@ -44,7 +44,7 @@ namespace ArrowEscape.View
         /// <summary>The subtle cell marker tint.</summary>
         public static Color CellDot => new Color(197f/255,211f/255,211f/255);
         /// <summary>The dark ink arrow tint.</summary>
-        public static Color ArrowColor => new Color(28f/255,34f/255,40f/255);
+        public static Color ArrowColor => new Color(59f/255,42f/255,143f/255);   // Candy Pop grape ink (Step 19)
         /// <summary>The warm accent for a press inside the cancellation radius.</summary>
         public static Color HighlightColor => new Color(.65f,.32f,.02f);
         /// <summary>The dimmed accent while a press is dragged away.</summary>
@@ -148,7 +148,7 @@ namespace ArrowEscape.View
         /// <summary>Disabled button background.</summary>
         public static Color ButtonDisabled => new Color(.80f,.85f,.85f);
         /// <summary>Modal dimming overlay.</summary>
-        public static Color PanelDim => new Color(0.01f, 0.01f, 0.07f, 0.84f);
+        public static Color PanelDim => new Color(0.30f, 0.22f, 0.62f, 0.72f);   // Candy Pop grape veil (Step 19)
         /// <summary>Completion card background.</summary>
         public static Color PanelCard => new Color(.94f,.97f,.97f);
         /// <summary>Completion accent.</summary>

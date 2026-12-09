@@ -365,7 +365,6 @@ namespace ArrowEscape.View
             }
             else LastCompletion = Progress.RecordCompletion(CurrentLevelId, controller.MistakeCount, controller.UndoCount, controller.TapCount, controller.Par);
             WarnSaveFailure();
-            if(LastTrophyReward>0)_=LeaderboardRegistry.Service.SubmitAsync(RankingSnapshot());
             LevelCompleted?.Invoke(LastCompletion);
         }
         /// <summary>What the local player publishes to the world ranking.</summary>

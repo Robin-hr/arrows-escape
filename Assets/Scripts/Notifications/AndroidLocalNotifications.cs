@@ -25,7 +25,7 @@ namespace ArrowEscape.Notifications
         {
 #if AK_NOTIFICATIONS && UNITY_ANDROID && !UNITY_EDITOR
             try { NotificationRegistry.Scheduler = new AndroidLocalNotifications(); }
-            catch (Exception e) { Debug.LogWarning("Arrows Keymaster: notifications unavailable: " + e.Message); }
+            catch (Exception e) { Debug.LogWarning("Arrows Escape: notifications unavailable: " + e.Message); }
 #endif
         }
 

@@ -1,5 +1,6 @@
 {
   "dependencies": {
+    "com.google.ads.mobile": "file:../LocalPackages/com.google.ads.mobile-11.7.0.tgz",
     "com.unity.2d.animation": "16.0.1",
     "com.unity.2d.aseprite": "6.0.0",
     "com.unity.2d.psdimporter": "15.0.1",
@@ -51,7 +52,6 @@
     "com.unity.modules.wind": "1.0.0",
     "com.unity.modules.xr": "1.0.0",
     "com.unity.render-pipelines.universal": "17.6.0",
-    "com.unity.services.leaderboards": "2.3.4",
     "com.unity.test-framework": "1.8.0",
     "com.unity.timeline": "6.6.0",
     "com.unity.ugui": "2.6.0",

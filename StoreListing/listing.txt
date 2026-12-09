@@ -1,5 +1,5 @@
 APP NAME (30)
-Arrows Keymaster: Arrow Puzzle
+Arrows Escape: Arrow Puzzle
 
 SHORT DESCRIPTION (80)
 Arrows puzzle: tap arrows out of the maze, free keys, unlock padlocks. Offline!
@@ -7,7 +7,7 @@ Arrows puzzle: tap arrows out of the maze, free keys, unlock padlocks. Offline!
 FULL DESCRIPTION
 Tap an arrow and it flies off the board, but only if nothing stands in its way. Pick the wrong one and you lose a heart. Clear every arrow to win.
 
-Arrows Keymaster is an arrows puzzle game that starts gentle and gets seriously hard: big boards packed with long, winding arrows, where only a few can move at any moment. Some arrows are padlocked, and only the arrow carrying the matching key can open them. Plan every move, escape the arrow maze, become the Keymaster.
+Arrows Escape is an arrows puzzle game that starts gentle and gets seriously hard: big boards packed with long, winding arrows, where only a few can move at any moment. Some arrows are padlocked, and only the arrow carrying the matching key can open them. Plan every move, escape the arrow maze, become the Keymaster.
 
 WHY PLAYERS LOVE IT
 • 360 levels, from quick warm-ups to huge Super Hard boards
@@ -27,7 +27,7 @@ HOW TO PLAY
 3. A padlocked arrow waits for its key arrow to leave first.
 4. Clear the board to win stars and coins.
 
-If you enjoy arrow puzzles, arrow escape games, logic mazes and brain teasers, Arrows Keymaster will keep your mind sharp. How far can you get?
+If you enjoy arrow puzzles, arrow escape games, logic mazes and brain teasers, Arrows Escape will keep your mind sharp. How far can you get?
 
 CATEGORY: Games > Puzzle
 TAGS: Logic, Brain games, Offline, Single player

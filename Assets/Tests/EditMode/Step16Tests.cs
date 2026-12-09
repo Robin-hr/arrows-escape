@@ -28,7 +28,7 @@ namespace ArrowEscape.Tests
         [Test] public void PalettesAreReadable()
         {
             foreach (Color c in LevelColors.Dark.Select(x => (Color)x)) { Assert.That(c.grayscale, Is.LessThan(.2f)); Assert.That(ArrowTint.Contrast(Color.white, c), Is.GreaterThan(10)); }
-            foreach (Color c in LevelColors.Light.Select(x => (Color)x)) { Assert.That(c.grayscale, Is.GreaterThan(.85f)); Assert.That(ArrowTint.Contrast(ViewTheme.ArrowColor, c), Is.GreaterThan(10)); }
+            foreach (Color c in LevelColors.Light.Select(x => (Color)x)) { Assert.That(c.grayscale, Is.GreaterThan(.85f)); Assert.That(ArrowTint.Contrast(ViewTheme.ArrowColor, c), Is.GreaterThan(7)); }   // Step 19 grape ink: still above WCAG AAA (7:1)
             Assert.That(LevelColors.For(-3, true), Is.EqualTo((Color)LevelColors.Light[7]), "negative keys wrap");
         }
 

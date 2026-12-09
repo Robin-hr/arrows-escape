@@ -14,16 +14,16 @@ namespace ArrowEscape.UI
         public static readonly Vector4 ButtonBorder = new Vector4(40, 40, 40, 40);
         /// <summary>9-slice border of the header pill art.</summary>
         public static readonly Vector4 PillBorder = new Vector4(40, 40, 40, 40);
-        /// <summary>Standard cyan rim.</summary>
-        public static Color Cyan => new Color32(56, 225, 255, 255);
+        /// <summary>Standard rim: Candy Pop uses a white candy edge (Step 19; neon cyan before).</summary>
+        public static Color Cyan => new Color32(255, 255, 255, 255);
         /// <summary>Bright rim for primary actions.</summary>
-        public static Color Bright => new Color32(200, 246, 255, 255);
-        /// <summary>Magenta rim for destructive actions.</summary>
-        public static Color Magenta => new Color32(255, 95, 175, 255);
+        public static Color Bright => new Color32(255, 255, 255, 255);
+        /// <summary>Soft pink rim for destructive actions.</summary>
+        public static Color Magenta => new Color32(255, 214, 236, 255);
         /// <summary>Gold rim for completed or premium items.</summary>
         public static Color Gold => new Color32(255, 200, 60, 255);
-        /// <summary>Dim violet rim for locked items.</summary>
-        public static Color Dim => new Color32(110, 100, 170, 255);
+        /// <summary>Dim lavender rim for locked items.</summary>
+        public static Color Dim => new Color32(178, 166, 230, 255);
         /// <summary>Readable light text on neon surfaces.</summary>
         public static Color Text => new Color32(236, 240, 255, 255);
 
@@ -78,7 +78,7 @@ namespace ArrowEscape.UI
             if (text.GetComponent<UnityEngine.UI.Outline>() == null)
             {
                 var outline = text.gameObject.AddComponent<UnityEngine.UI.Outline>();
-                outline.effectColor = new Color(0.03f, 0.02f, 0.16f, 0.8f); outline.effectDistance = new Vector2(2, -2);
+                outline.effectColor = new Color(0.17f, 0.11f, 0.32f, 0.9f); outline.effectDistance = new Vector2(2, -2);
             }
         }
 
@@ -124,8 +124,11 @@ namespace ArrowEscape.UI
             var bg = UiFactory.Rect("NeonBackdrop", root, Vector2.zero, Vector2.zero); UiFactory.Stretch(bg); bg.SetAsFirstSibling();
             bg.gameObject.AddComponent<NeonMenuBackground>().Build(bg);
             var dim = UiFactory.Rect("Shade", bg, Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
-            UiFactory.Stretch(dim.rectTransform); dim.color = new Color(0.02f, 0.02f, 0.1f, shade); dim.raycastTarget = false;
+            UiFactory.Stretch(dim.rectTransform); dim.color = CandyShade(shade); dim.raycastTarget = false;
         }
+
+        /// <summary>Candy Pop page veil: a light violet wash instead of the old dark shade, so the sky stays bright.</summary>
+        public static Color CandyShade(float shade) => new Color(0.36f, 0.25f, 0.82f, Mathf.Clamp01(shade) * 0.3f);
 
         /// <summary>
         /// Gives a continuously animated element its own nested canvas, so its per-frame changes rebuild only itself

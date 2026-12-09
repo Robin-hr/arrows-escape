@@ -63,7 +63,7 @@ namespace ArrowEscape.Core
             "Today's Daily Puzzle is ready. Can you clear it without losing a heart?",
             "A fresh Daily Puzzle just dropped. Free the keys, open the locks!",
             "New day, new maze. Your Daily Puzzle is waiting.",
-            "Keymasters solve one a day. Today's puzzle is ready.",
+            "Arrow pros solve one a day. Today's puzzle is ready.",
             "The arrows are packed tight today. Up for the challenge?",
             "Your Daily Puzzle is live. Keep your brain sharp!",
             "Today's padlocks won't open themselves. Daily Puzzle ready!",

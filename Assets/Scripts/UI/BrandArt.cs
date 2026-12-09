@@ -13,29 +13,33 @@ namespace ArrowEscape.UI
         private static readonly Dictionary<string, Sprite> sprites = new Dictionary<string, Sprite>();
         private static Font display;
 
-        /// <summary>Deep space backdrop color used behind every neon screen.</summary>
-        public static Color Space => new Color32(5, 6, 26, 255);
+        /// <summary>Candy Pop sky colour behind every screen (Step 19; the neon space blue before).</summary>
+        public static Color Space => new Color32(127, 205, 255, 255);
+        /// <summary>Deep candy purple used for outlines and ink on light surfaces.</summary>
+        public static Color Ink => new Color32(43, 29, 82, 255);
         /// <summary>Soft lavender used for neon captions.</summary>
         public static Color Lavender => new Color32(220, 211, 255, 255);
         /// <summary>Bright cyan rim color.</summary>
         public static Color Cyan => new Color32(56, 225, 255, 255);
 
-        /// <summary>Orbitron Black for neon headings, falling back to the UI font.</summary>
+        /// <summary>Baloo 2 ExtraBold (OFL), the rounded Candy Pop display face; Orbitron, then the UI font, as fallbacks.</summary>
         public static Font Display
         {
             get
             {
+                if (display == null) display = Resources.Load<Font>("Baloo2-ExtraBold");
                 if (display == null) display = Resources.Load<Font>("Orbitron-Black");
                 return display != null ? display : UiStyle.Font;
             }
         }
 
         private static Font hudFont;
-        /// <summary>Step 17: Oswald SemiBold (OFL), the condensed paper-HUD face.</summary>
+        /// <summary>HUD face: Baloo 2 ExtraBold since Step 19 (Oswald SemiBold as fallback).</summary>
         public static Font HudFont
         {
             get
             {
+                if (hudFont == null) hudFont = Resources.Load<Font>("Baloo2-ExtraBold");
                 if (hudFont == null) hudFont = Resources.Load<Font>("Oswald-SemiBold");
                 return hudFont != null ? hudFont : Display;
             }
@@ -112,7 +116,7 @@ namespace ArrowEscape.UI
             text.horizontalOverflow = HorizontalWrapMode.Overflow;
             text.verticalOverflow = VerticalWrapMode.Overflow;
             var outline = text.gameObject.AddComponent<UnityEngine.UI.Outline>();
-            outline.effectColor = new Color(0.04f, 0.03f, 0.2f, 0.85f); outline.effectDistance = new Vector2(2, -2);
+            outline.effectColor = new Color(0.17f, 0.11f, 0.32f, 0.95f); outline.effectDistance = new Vector2(2.5f, -2.5f);
             return text;
         }
 

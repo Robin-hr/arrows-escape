@@ -43,8 +43,6 @@ namespace ArrowEscape.UI
         public BoardIntro Intro { get; private set; }
         /// <summary>Short neon notices (developer coin grant).</summary>
         public ToastView Toast { get; private set; }
-        /// <summary>World ranking page.</summary>
-        public RankingView Ranking { get; private set; }
         /// <summary>Menu background music (menus only, never over the board).</summary>
         public MenuMusicPlayer Music { get; private set; }
         /// <summary>Journey road map: every level as a stop on one winding road.</summary>
@@ -67,6 +65,10 @@ namespace ArrowEscape.UI
         public DailyPuzzleController Daily { get; private set; }
         /// <summary>Stand-in rewarded ad until a real ad network is registered.</summary>
         public AdPlaceholderView Ads { get; private set; }
+        /// <summary>When banners and full-screen ads may appear (Step 19, online only).</summary>
+        public AdScheduler AdTimes { get; } = new AdScheduler();
+        /// <summary>Online check; tests can replace it.</summary>
+        public System.Func<bool> IsOnline { get; set; } = () => Application.internetReachability != NetworkReachability.NotReachable;
         /// <summary>Today's calendar key (local date); tests may replace it.</summary>
         public System.Func<int> TodayKey { get; set; } = () => DailyCalendar.Key(System.DateTime.Now);
         /// <summary>Clock for the five-tap developer grant; tests may replace it.</summary>
@@ -130,8 +132,7 @@ namespace ArrowEscape.UI
             SettingsScreen.RemindersChanged = on => Notifications.SetEnabled(on, _ => { SettingsScreen.Refresh(); bootstrap.CheckSettingsSave(); });
             if (Application.isPlaying) Notifications.Reschedule();
             Shop=gameObject.AddComponent<ShopView>();Shop.Build(canvasObject.transform,Confirm,game);Shop.Closed+=OnShopClosed;
-            Profile = gameObject.AddComponent<ProfileView>(); Profile.Build(canvasObject.transform, CloseProfile, OpenAvatarShop, OpenRanking);
-            Ranking = gameObject.AddComponent<RankingView>(); Ranking.Build(canvasObject.transform, CloseRanking, bootstrap.RankingSnapshot);
+            Profile = gameObject.AddComponent<ProfileView>(); Profile.Build(canvasObject.transform, CloseProfile, OpenAvatarShop);
             Loading = gameObject.AddComponent<LoadingOverlay>(); Loading.Build(canvasObject.transform);
             DailyPage = gameObject.AddComponent<DailyView>(); DailyPage.Build(canvasObject.transform, PlayDaily, CloseDailyPage);
             Rewards = gameObject.AddComponent<DailyRewardsView>(); Rewards.Build(canvasObject.transform, ClaimReward, CloseRewards);
@@ -150,6 +151,7 @@ namespace ArrowEscape.UI
             hud.BeforeNewAttempt = JourneyAttemptAllowed; Daily.BeforeRestart = JourneyAttemptAllowed;
             Ads = gameObject.AddComponent<AdPlaceholderView>(); Ads.Build(canvasObject.transform);
             if (RewardedAds.Service == null || RewardedAds.Service is AdPlaceholderView) RewardedAds.Service = Ads;
+            RewardedAds.Fallback = Ads;
             Levels.DeveloperOpen = EconomyConfig.DeveloperGrantEnabled ? DeveloperOpenLevel : (System.Action<int>)null;
             MainMenu.DailyButton.onClick.AddListener(OpenDailyPage);
             MainMenu.RewardsButton.onClick.AddListener(OpenRewards);
@@ -160,7 +162,6 @@ namespace ArrowEscape.UI
             MainMenu.PlayButton.onClick.AddListener(Continue);
             MainMenu.LevelsButton.onClick.AddListener(OnLevelsRequested);
             MainMenu.SettingsButton.onClick.AddListener(OpenSettings);
-            MainMenu.RankingButton.onClick.AddListener(OpenRanking);
             MainMenu.QuitButton.onClick.AddListener(Quit);
             PauseScreen.ResumeButton.onClick.AddListener(Resume);
             PauseScreen.RestartButton.onClick.AddListener(Restart);
@@ -173,12 +174,11 @@ namespace ArrowEscape.UI
         {
             if(state!=ScreenState.MainMenu&&Shop.IsVisible)Shop.Close();
             if (state != ScreenState.MainMenu && Profile.IsVisible) Profile.Hide();
-            if (state != ScreenState.MainMenu && Ranking.IsVisible) Ranking.Hide();
             if (state != ScreenState.MainMenu && DailyPage.IsVisible) DailyPage.Hide();
             if (state != ScreenState.MainMenu && Rewards.IsVisible) Rewards.Hide();
             if (state != ScreenState.MainMenu && Journey.IsVisible) Journey.Hide();
             if (state != ScreenState.Playing && state != ScreenState.Paused && state != ScreenState.LevelComplete && state != ScreenState.Settings) { Daily.Fail.Hide(); Daily.Result.Hide(); }
-            MainMenu.Root.gameObject.SetActive(state == ScreenState.MainMenu&&!Shop.IsVisible&&!Profile.IsVisible&&!Ranking.IsVisible&&!DailyPage.IsVisible&&!Rewards.IsVisible&&!Journey.IsVisible);
+            MainMenu.Root.gameObject.SetActive(state == ScreenState.MainMenu&&!Shop.IsVisible&&!Profile.IsVisible&&!DailyPage.IsVisible&&!Rewards.IsVisible&&!Journey.IsVisible);
             Levels.Root.gameObject.SetActive(state == ScreenState.LevelSelect);
             PauseScreen.Root.gameObject.SetActive(state == ScreenState.Paused);
             SettingsScreen.Root.gameObject.SetActive(state == ScreenState.Settings);
@@ -308,7 +308,7 @@ namespace ArrowEscape.UI
         public void OpenRewards()
         {
             if (Machine.Current != ScreenState.MainMenu || Shop.IsVisible) return;
-            if (Profile.IsVisible) Profile.Hide(); if (Ranking.IsVisible) Ranking.Hide(); if (DailyPage.IsVisible) DailyPage.Hide();
+            if (Profile.IsVisible) Profile.Hide(); if (DailyPage.IsVisible) DailyPage.Hide();
             MainMenu.Root.gameObject.SetActive(false); Rewards.Show(bootstrap.Inventory.State, TodayKey());
         }
         private void CloseRewards()
@@ -372,22 +372,6 @@ namespace ArrowEscape.UI
             Profile.SetPlayerName(bootstrap.Inventory.State.PlayerName);
             if (LoadingScreensEnabled) Loading.Show(LoadingKind.Profile, "LOADING PROFILE");
         }
-        /// <summary>Opens the world ranking from the home page or the profile league card.</summary>
-        public void OpenRanking()
-        {
-            if (Machine.Current != ScreenState.MainMenu || Shop.IsVisible) return;
-            MainMenu.Root.gameObject.SetActive(false);
-            Ranking.Show();
-            if (LoadingScreensEnabled) Loading.Show(LoadingKind.Profile, "LOADING RANKING");
-        }
-        private void CloseRanking()
-        {
-            if (!Ranking.IsVisible) return;
-            Ranking.Hide();
-            if (Profile.IsVisible) { Profile.Show(ProfileStats.Build(bootstrap.Progress.Tracker, bootstrap.LevelIds, bootstrap.Inventory.State)); return; }
-            MainMenu.Root.gameObject.SetActive(Machine.Current == ScreenState.MainMenu);
-            if (Machine.Current == ScreenState.MainMenu) RefreshMainMenu();
-        }
         private void CloseProfile()
         {
             if (!Profile.IsVisible) return;
@@ -423,6 +407,7 @@ namespace ArrowEscape.UI
         private void Back() => HandleBack();
         private void OnLevelCompleted(CompletionResult result)
         {
+            AdTimes.LevelCleared();
             Machine.LevelCompleted();
             if (!bootstrap.IsJourneyLevel || result == null || !result.IsFirstClear) return;
             // First clear of a Journey level: grant and save a random gift, then open the gift box after the stars.
@@ -437,6 +422,9 @@ namespace ArrowEscape.UI
         {
             ScreenState previous = Machine.Current;
             if (!Machine.StartPlaying()) ApplyScreen(Machine.Current, Machine.Current);
+            // Step 19: a full-screen ad between games (every second clear, online only).
+            if (previous != ScreenState.Playing && previous != ScreenState.Paused && AdDisplay.Service != null && AdTimes.TakeInterstitial(IsOnline()))
+                AdDisplay.Service.TryShowInterstitial(null);
             // New level starts (menu, level select, next level, replay) get a 1-second loader; restarting from pause does not.
             bool newLevel = previous != ScreenState.Playing && previous != ScreenState.Paused;
             if (LoadingScreensEnabled && newLevel)
@@ -472,11 +460,10 @@ namespace ArrowEscape.UI
             if (DailyPage != null && DailyPage.IsVisible) { CloseDailyPage(); return true; }
             if (Journey != null && Journey.IsVisible) { CloseJourney(); return true; }
             if(Shop!=null&&Shop.IsVisible)return Shop.HandleBack();
-            if (Ranking != null && Ranking.IsVisible) { CloseRanking(); return true; }
             if (Profile != null && Profile.IsVisible) { CloseProfile(); return true; }
 #if UNITY_ANDROID && !UNITY_EDITOR
             // Android system Back on the home page asks before leaving the game (Step 14N).
-            if (Machine.Current == ScreenState.MainMenu) { Confirm.Show("Quit Game", "Leave Arrows Keymaster?", "Quit", Application.Quit); return true; }
+            if (Machine.Current == ScreenState.MainMenu) { Confirm.Show("Quit Game", "Leave Arrows Escape?", "Quit", Application.Quit); return true; }
 #endif
             return Machine.Back();
         }
@@ -484,10 +471,21 @@ namespace ArrowEscape.UI
         {
             if (Keyboard.current != null && Keyboard.current.escapeKey.wasPressedThisFrame) HandleBack();
             if (pendingGift != null) { pendingGiftDelay -= Time.unscaledDeltaTime; if (pendingGiftDelay <= 0) ShowPendingGift(); }
+            TickAds(Time.unscaledDeltaTime);
         }
-        private void OnApplicationPause(bool paused) { if (paused && Machine.Current == ScreenState.Playing) Machine.Pause(); }
+        private bool topBannerOn, bottomBannerOn;
+        /// <summary>Drives the banners from <see cref="AdTimes"/>; a no-op when no ad module is installed.</summary>
+        public void TickAds(float dt)
+        {
+            bool blocked = (Loading != null && Loading.IsVisible) || (Ads != null && Ads.IsShowing) || AdDisplay.FullScreenOpen;
+            AdTimes.Tick(dt, Machine.Current, IsOnline(), blocked);
+            var ads = AdDisplay.Service; if (ads == null) return;
+            if (AdTimes.TopBanner != topBannerOn) { topBannerOn = AdTimes.TopBanner; ads.SetTopBanner(topBannerOn); }
+            if (AdTimes.BottomBanner != bottomBannerOn) { bottomBannerOn = AdTimes.BottomBanner; ads.SetBottomBanner(bottomBannerOn); }
+        }
+        private void OnApplicationPause(bool paused) { if (paused && !AdDisplay.FullScreenOpen && Machine.Current == ScreenState.Playing) Machine.Pause(); }
 #if !UNITY_EDITOR
-        private void OnApplicationFocus(bool focused) { if (!focused && Machine.Current == ScreenState.Playing) Machine.Pause(); }
+        private void OnApplicationFocus(bool focused) { if (!focused && !AdDisplay.FullScreenOpen && Machine.Current == ScreenState.Playing) Machine.Pause(); }
 #endif
         private static void Quit()
         {

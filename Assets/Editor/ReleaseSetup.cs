@@ -17,7 +17,7 @@ namespace ArrowEscape.EditorTools
         private const string IconFolder = "Assets/Art/AppIcon/";
         private const string BrandFolder = "Assets/Resources/Brand";
         /// <summary>Store name shown under the icon.</summary>
-        public const string ProductName = "Arrows Keymaster";
+        public const string ProductName = "Arrows Escape";   // Step 19 rename (package id unchanged)
         /// <summary>Publisher name.</summary>
         public const string CompanyName = "Sensetronix";
         /// <summary>Package / bundle identifier.</summary>
@@ -43,6 +43,7 @@ namespace ArrowEscape.EditorTools
             Step("icons", ApplyIcons);
             Step("platforms", ApplyPlatforms);
             Step("notifications", ApplyNotifications);
+            Step("ads", ApplyAds);
             AssetDatabase.SaveAssets();
         }
 
@@ -71,11 +72,11 @@ namespace ArrowEscape.EditorTools
         }
 
         /// <summary>Release version shown in stores and in the APK.</summary>
-        public const string Version = "0.5.0";
+        public const string Version = "0.6.0";
         /// <summary>Android version code (increase for every upload).</summary>
-        public const int AndroidVersionCode = 5;
+        public const int AndroidVersionCode = 6;
 
-        // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (world ranking) and edge-to-edge drawing,
+        // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (ads, Step 19) and edge-to-edge drawing,
         // iOS full screen, desktop portrait windows that can be resized.
         private static void ApplyPlatforms()
         {
@@ -97,9 +98,30 @@ namespace ArrowEscape.EditorTools
             PlayerSettings.runInBackground = false;
         }
 
+        /// <summary>Google's public AdMob test app ID (Step 19). Swap for the real AdMob app ID before serving live ads.</summary>
+        public const string AdMobAndroidAppId = "ca-app-pub-3940256099942544~3347511713";
+
+        // The Google Mobile Ads settings class is internal, so it is set through reflection; the plugin writes the
+        // app ID into the Android manifest at build time (a missing ID crashes the app on launch).
+        private static void ApplyAds()
+        {
+            Type type = Type.GetType("GoogleMobileAds.Editor.GoogleMobileAdsSettings, GoogleMobileAds.Editor");
+            if (type == null) { Debug.LogWarning("Arrow Escape release setup: Google Mobile Ads plugin not found."); return; }
+            var load = type.GetMethod("LoadInstance", System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Public);
+            var settings = load?.Invoke(null, null) as ScriptableObject;
+            // External Dependency Manager: resolve Android libraries automatically without the blocking "Run auto-resolution now?" prompt.
+            EditorPrefs.SetBool("GooglePlayServices.PromptBeforeAutoResolution", false);
+            EditorPrefs.SetBool("GooglePlayServices.AutoResolveOnBuild", true);
+            if (settings == null) return;
+            var appId = type.GetProperty("GoogleMobileAdsAndroidAppId");
+            if (appId != null && (string)appId.GetValue(settings) != AdMobAndroidAppId) { appId.SetValue(settings, AdMobAndroidAppId); EditorUtility.SetDirty(settings); }
+            var ios = type.GetProperty("GoogleMobileAdsIOSAppId");
+            if (ios != null && string.IsNullOrEmpty((string)ios.GetValue(settings))) { ios.SetValue(settings, "ca-app-pub-3940256099942544~1458002511"); EditorUtility.SetDirty(settings); }
+        }
+
         private static void ApplySplash()
         {
-            PlayerSettings.SplashScreen.backgroundColor = new Color32(5, 6, 26, 255);
+            PlayerSettings.SplashScreen.backgroundColor = new Color32(127, 205, 255, 255);   // Candy Pop sky
             try { PlayerSettings.SplashScreen.showUnityLogo = false; } catch (Exception) { /* license may require the logo */ }
         }
 

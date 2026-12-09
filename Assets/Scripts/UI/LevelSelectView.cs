@@ -10,7 +10,7 @@ namespace ArrowEscape.UI
     {
         private readonly List<UnityEngine.UI.Button> buttons = new List<UnityEngine.UI.Button>();
         private readonly List<UnityEngine.UI.RawImage> thumbnails=new List<UnityEngine.UI.RawImage>();
-        private readonly LevelThumbnailRenderer renderer=new LevelThumbnailRenderer(new Color32(14,12,52,255),new Color32(120,236,255,255));
+        private readonly LevelThumbnailRenderer renderer=new LevelThumbnailRenderer(new Color32(255,247,251,255),new Color32(59,42,143,255));   // Candy Pop: grape arrows on a white card (Step 19)
         private readonly List<UnityEngine.UI.Image> rims=new List<UnityEngine.UI.Image>();
         private readonly List<GameObject> locks=new List<GameObject>();
         private readonly Vector3[] corners=new Vector3[4],viewportCorners=new Vector3[4];
@@ -74,7 +74,7 @@ namespace ArrowEscape.UI
                 label.rectTransform.anchorMin=new Vector2(0,.07f);label.rectTransform.anchorMax=new Vector2(1,.33f);
                 label.rectTransform.offsetMin=new Vector2(6,0);label.rectTransform.offsetMax=new Vector2(-6,0);label.fontSize=34;
                 var well=UiFactory.Rect("ThumbWell",button.transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
-                well.raycastTarget=false;well.color=new Color32(10,8,40,230);well.rectTransform.anchorMin=new Vector2(.12f,.48f);well.rectTransform.anchorMax=new Vector2(.88f,.92f);well.rectTransform.offsetMin=well.rectTransform.offsetMax=Vector2.zero;
+                well.raycastTarget=false;well.color=new Color32(255,247,251,245);well.rectTransform.anchorMin=new Vector2(.12f,.48f);well.rectTransform.anchorMax=new Vector2(.88f,.92f);well.rectTransform.offsetMin=well.rectTransform.offsetMax=Vector2.zero;
                 var image=UiFactory.Rect("Thumbnail",button.transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<UnityEngine.UI.RawImage>();
                 image.raycastTarget=false;image.rectTransform.anchorMin=new Vector2(.12f,.48f);image.rectTransform.anchorMax=new Vector2(.88f,.92f);
                 image.rectTransform.offsetMin=image.rectTransform.offsetMax=Vector2.zero;image.enabled=false;var aspect=image.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();aspect.aspectMode=UnityEngine.UI.AspectRatioFitter.AspectMode.HeightControlsWidth;aspect.aspectRatio=1;
@@ -92,7 +92,7 @@ namespace ArrowEscape.UI
                 button.interactable = !locked;
                 stars[i].SetCount(tile.BestStars); stars[i].gameObject.SetActive(done);
                 string detail = locked ? "Locked" : done ? (tile.BestMistakes == 0 && tile.BestUndos == 0 ? "Flawless" : tile.BestMistakes + " mistakes") : "Play";
-                button.GetComponentInChildren<UnityEngine.UI.Text>().text = "<size=32>" + tile.Number + "</size>  <size=16><color=#" + (done ? "FFD86B" : locked ? "8C86C0" : "8FF3FF") + ">" + detail + "</color></size>";
+                button.GetComponentInChildren<UnityEngine.UI.Text>().text = "<size=32>" + tile.Number + "</size>  <size=16><color=#" + (done ? "FFE066" : locked ? "D9D2FF" : "FFFFFF") + ">" + detail + "</color></size>";
                 thumbnails[i].color=new Color(1,1,1,locked?.25f:1);
                 locks[i].SetActive(locked);
                 NeonKit.Style(button, tile.IsResume && !locked ? NeonButtonStyle.Primary : NeonButtonStyle.Normal);

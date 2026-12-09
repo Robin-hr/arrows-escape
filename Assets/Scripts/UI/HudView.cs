@@ -17,8 +17,8 @@ namespace ArrowEscape.UI
         private RectTransform top, bottom;
 
         /// <summary>Day palette: white cards, soft lavender tiles, deep plum ink.</summary>
-        public static readonly Color DayInk = new Color32(42, 33, 64, 255), DayTop = new Color32(255, 253, 250, 245), DayTopBack = new Color32(0, 0, 0, 105),
-            DayBottom = new Color32(255, 253, 250, 245), DayBottomBack = new Color32(0, 0, 0, 105), DayTile = new Color32(241, 236, 250, 255), DayPill = new Color32(241, 236, 250, 255);
+        public static readonly Color DayInk = new Color32(43, 29, 82, 255), DayTop = new Color32(255, 253, 250, 245), DayTopBack = new Color32(0, 0, 0, 105),
+            DayBottom = new Color32(255, 253, 250, 245), DayBottomBack = new Color32(0, 0, 0, 105), DayTile = new Color32(239, 234, 255, 255), DayPill = new Color32(255, 244, 194, 255);
         /// <summary>Night palette: deep navy glass cards (matches the neon menus), lighter navy tiles, pale ink.</summary>
         public static readonly Color NightInk = new Color32(238, 240, 255, 255), NightTop = new Color32(27, 33, 58, 240), NightTopBack = new Color32(0, 0, 0, 170),
             NightBottom = new Color32(27, 33, 58, 240), NightBottomBack = new Color32(0, 0, 0, 170), NightTile = new Color32(44, 53, 92, 255), NightPill = new Color32(44, 53, 92, 255);

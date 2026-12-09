@@ -36,8 +36,6 @@ namespace ArrowEscape.UI
         public UnityEngine.UI.Button ShopButton { get; private set; }
         /// <summary>Settings tile.</summary>
         public UnityEngine.UI.Button SettingsButton { get; private set; }
-        /// <summary>Opens the world ranking.</summary>
-        public UnityEngine.UI.Button RankingButton { get; private set; }
         /// <summary>Opens the daily puzzle page.</summary>
         public UnityEngine.UI.Button DailyButton { get; private set; }
         /// <summary>Opens the daily rewards calendar.</summary>
@@ -110,8 +108,8 @@ namespace ArrowEscape.UI
             var area = UiFactory.Rect("MenuContent", safe, Vector2.zero, Vector2.zero); UiFactory.Stretch(area); area.offsetMax = new Vector2(0, -180);
             var column = UiFactory.Column(area, 900, 1500);
             logo = UiFactory.Rect("Title", column, new Vector2(900, 441), new Vector2(0, 450));
-            var logoImage = logo.gameObject.AddComponent<UnityEngine.UI.RawImage>(); logoImage.texture = BrandArt.Texture("arrows_keymaster_logo"); logoImage.raycastTarget = false;
-            if (logoImage.texture == null) { logoImage.color = new Color(1, 1, 1, 0); BrandArt.Text("TitleText", logo, "ARROWS KEYMASTER", 72, new Vector2(900, 120), Vector2.zero, BrandArt.Cyan); }
+            var logoImage = logo.gameObject.AddComponent<UnityEngine.UI.RawImage>(); logoImage.texture = BrandArt.Texture("arrows_escape_logo"); logoImage.raycastTarget = false;
+            if (logoImage.texture == null) { logoImage.color = new Color(1, 1, 1, 0); BrandArt.Text("TitleText", logo, "ARROWS ESCAPE", 72, new Vector2(900, 120), Vector2.zero, BrandArt.Cyan); }
 
             playGlow = BrandArt.Image("PlayGlow", column, "ui_button_primary", new Vector2(PlaySize.x + 60, PlaySize.y + 28), new Vector2(0, PlayY + 2), PrimaryBorder);
             playGlow.color = new Color(0.31f, 0.85f, 1f, 0.35f);
@@ -142,16 +140,16 @@ namespace ArrowEscape.UI
             BrandArt.Image("LivesIcon", JourneyButton.transform, "Daily/icon_heart", new Vector2(46, 46), new Vector2(-10, -28));
             JourneyLivesText = BrandArt.Text("Lives", JourneyButton.transform, "5", 30, new Vector2(240, 44), new Vector2(98, -28), Color.white);
             JourneyLivesText.alignment = TextAnchor.MiddleLeft;
-            LevelsButton = Tile("Levels", "LEVELS", "Icons3D/i3_levels", column, -342, GlassKit.Cyan);
-            ShopButton = Tile("Shop", "SHOP", "Icons3D/i3_shop", column, -114, GlassKit.Pink);
-            RankingButton = Tile("Ranking", "RANKING", "Icons3D/i3_ranking", column, 114, GlassKit.Gold);
-            SettingsButton = Tile("Settings", "SETTINGS", "Icons3D/i3_settings", column, 342, GlassKit.Violet);
+            // Offline game: no world ranking, so three tiles share the row (Step 19).
+            LevelsButton = Tile("Levels", "LEVELS", "Icons3D/i3_levels", column, -250, GlassKit.Cyan);
+            ShopButton = Tile("Shop", "SHOP", "Icons3D/i3_shop", column, 0, GlassKit.Pink);
+            SettingsButton = Tile("Settings", "SETTINGS", "Icons3D/i3_settings", column, 250, GlassKit.Violet);
 
             CompletedText = UiFactory.Text("Completed", column, "", UiStyle.Caption, new Vector2(700, 64), new Vector2(0, -690)); CompletedText.gameObject.SetActive(false);
             ContinueText = UiFactory.Text("ContinueLevel", column, "", UiStyle.Caption, new Vector2(500, 48), Vector2.zero); ContinueText.gameObject.SetActive(false);
             QuitButton = UiFactory.MenuButton("Quit", column, -720); QuitButton.gameObject.SetActive(false);
 
-            entranceItems = new[] { header, logo, (RectTransform)DailyButton.transform, (RectTransform)RewardsButton.transform, (RectTransform)PlayButton.transform, (RectTransform)JourneyButton.transform, (RectTransform)LevelsButton.transform, (RectTransform)ShopButton.transform, (RectTransform)RankingButton.transform, (RectTransform)SettingsButton.transform };
+            entranceItems = new[] { header, logo, (RectTransform)DailyButton.transform, (RectTransform)RewardsButton.transform, (RectTransform)PlayButton.transform, (RectTransform)JourneyButton.transform, (RectTransform)LevelsButton.transform, (RectTransform)ShopButton.transform, (RectTransform)SettingsButton.transform };
             entranceGroups = new CanvasGroup[entranceItems.Length]; entranceRest = new Vector2[entranceItems.Length];
             for (int i = 0; i < entranceItems.Length; i++) { entranceRest[i] = entranceItems[i].anchoredPosition; entranceGroups[i] = entranceItems[i].gameObject.AddComponent<CanvasGroup>(); }
             PlayEntrance();

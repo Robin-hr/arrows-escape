@@ -50,7 +50,7 @@ namespace ArrowEscape.UI
             if (!Scheduler.IsSupported) return;
             if (!Active) { Scheduler.CancelAll(); LastPlan.Clear(); return; }
             LastPlan = NotificationPlanner.Plan(Context());
-            try { Scheduler.Replace(LastPlan); } catch (Exception e) { Debug.LogWarning("Arrows Keymaster: could not schedule reminders: " + e.Message); }
+            try { Scheduler.Replace(LastPlan); } catch (Exception e) { Debug.LogWarning("Arrows Escape: could not schedule reminders: " + e.Message); }
         }
 
         /// <summary>Settings toggle: turning on asks for permission when needed.</summary>

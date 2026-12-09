@@ -117,7 +117,6 @@ namespace ArrowEscape.Tests
                 flow.OpenProfile(); var profilePulse = flow.Profile.Avatar.GetComponent<AvatarPulse>();
                 Assert.That(profilePulse, Is.Not.Null); profilePulse.Tick(0.2f); Assert.That(profilePulse.FrameAnimated, Is.True);
                 Assert.That(flow.Journey.Avatar.GetComponent<AvatarPulse>(), Is.Not.Null);
-                Assert.That(flow.Ranking.MeRow.Avatar.GetComponent<AvatarPulse>(), Is.Not.Null);
             }
         }
 

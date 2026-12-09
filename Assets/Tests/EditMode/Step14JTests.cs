@@ -95,7 +95,7 @@ namespace ArrowEscape.Tests
             using (var scene = new EconomyTestScene(withUi: true))
             {
                 var menu = scene.Flow.MainMenu;
-                foreach (var button in new[] { menu.LevelsButton, menu.ShopButton, menu.RankingButton, menu.SettingsButton, menu.DailyButton, menu.RewardsButton, menu.CoinsButton, menu.StarsButton, menu.JourneyButton })
+                foreach (var button in new[] { menu.LevelsButton, menu.ShopButton, menu.SettingsButton, menu.DailyButton, menu.RewardsButton, menu.CoinsButton, menu.StarsButton, menu.JourneyButton })
                 {
                     var image = (UnityEngine.UI.Image)button.targetGraphic;
                     Assert.That(image.sprite, Is.Not.Null, button.name); Assert.That(image.sprite.name, Does.StartWith("Glass/glass_"), button.name);

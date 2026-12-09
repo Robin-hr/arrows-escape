@@ -14,11 +14,11 @@ namespace ArrowEscape.View
         public static readonly string[] DarkArrowSkins = { "classic", "void_whisper", "obsidian_shard", "crimson_relic", "vortex_harpoon", "abyss_fang" };
         /// <summary>Classic Ink colour on the night board.</summary>
         public static readonly Color NightInk = new Color32(238, 231, 244, 255);
-        /// <summary>Classic papers (the first is the warm cream of the reference look).</summary>
+        /// <summary>Candy Pop papers (Step 19): sky, bubblegum, lemon, mint, lavender, peach, aqua and lilac pastels.</summary>
         public static readonly Color32[] ClassicPaper =
         {
-            new Color32(250, 244, 234, 255), new Color32(244, 238, 248, 255), new Color32(234, 245, 238, 255), new Color32(249, 237, 232, 255),
-            new Color32(234, 241, 250, 255), new Color32(246, 242, 226, 255), new Color32(241, 236, 230, 255), new Color32(236, 244, 244, 255),
+            new Color32(191, 233, 255, 255), new Color32(255, 217, 239, 255), new Color32(255, 241, 184, 255), new Color32(201, 245, 224, 255),
+            new Color32(226, 217, 255, 255), new Color32(255, 224, 204, 255), new Color32(198, 243, 240, 255), new Color32(240, 217, 255, 255),
         };
         /// <summary>Classic night boards (deep plum, ink and teal greys).</summary>
         public static readonly Color32[] ClassicNight =

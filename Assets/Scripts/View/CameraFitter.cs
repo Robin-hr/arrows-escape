@@ -11,6 +11,7 @@ namespace ArrowEscape.View
         private int screenWidth;
         private int screenHeight;
         private Rect safeArea;
+        private int insetsVersion;
         private bool missingCameraLogged;
         private int contentWidth, contentHeight;
         private Vector3 contentCenter;
@@ -31,6 +32,11 @@ namespace ArrowEscape.View
             screenWidth = Screen.width;
             screenHeight = Screen.height;
             safeArea = Screen.safeArea;
+            insetsVersion = ScreenInsets.Version;
+            Rect area = safeArea;
+            // Step 19: banner ads count like notch space so the board never hides under them.
+            float coverTop = Mathf.Min(ScreenInsets.TopPixels, area.height * 0.25f), coverBottom = Mathf.Min(ScreenInsets.BottomPixels, area.height * 0.25f);
+            area = Rect.MinMaxRect(area.xMin, area.yMin + coverBottom, area.xMax, area.yMax - coverTop);
             Camera camera = Camera.main;
             if (camera == null)
             {
@@ -43,8 +49,8 @@ namespace ArrowEscape.View
             ScreenFitResult fit = ScreenFit.Compute(contentWidth, contentHeight, (float)screenWidth / screenHeight,
                 Margin(ViewTheme.SideMargin, safeArea.xMin / screenWidth),
                 Margin(ViewTheme.SideMargin, (screenWidth - safeArea.xMax) / screenWidth),
-                Margin(ViewTheme.TopMargin, (screenHeight - safeArea.yMax) / screenHeight),
-                Margin(ViewTheme.BottomMargin, safeArea.yMin / screenHeight), ViewTheme.PaddingCells);
+                Margin(ViewTheme.TopMargin, (screenHeight - area.yMax) / screenHeight),
+                Margin(ViewTheme.BottomMargin, area.yMin / screenHeight), ViewTheme.PaddingCells);
             camera.orthographic = true;
             camera.orthographicSize = fit.OrthographicSize;
             camera.clearFlags = CameraClearFlags.SolidColor;
@@ -66,7 +72,7 @@ namespace ArrowEscape.View
         private void Update()
         {
             if (boardWidth > 0 && boardHeight > 0 && (Screen.width != screenWidth ||
-                Screen.height != screenHeight || Screen.safeArea != safeArea))
+                Screen.height != screenHeight || Screen.safeArea != safeArea || ScreenInsets.Version != insetsVersion))
                 Fit(boardWidth, boardHeight);
         }
 

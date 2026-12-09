@@ -7,6 +7,8 @@ namespace ArrowEscape.View
     /// drawn only inside the card, so the play area reads as a clear board instead of dots across the whole screen.
     /// Static: three draws that never animate, all under every arrow.
     /// </summary>
+    // ExecuteAlways so OnDestroy also runs in Edit Mode (tests, editor tools) and the scene-root card objects never leak.
+    [ExecuteAlways]
     public sealed class PaperDots : MonoBehaviour
     {
         /// <summary>Sorting order under the cell dots and arrows.</summary>
@@ -62,7 +64,7 @@ namespace ArrowEscape.View
         public static Color CardColor(Color background, bool lightBoard) =>
             lightBoard ? Color.Lerp(background, Color.white, .62f) : new Color(Mathf.Min(1, background.r + .028f), Mathf.Min(1, background.g + .034f), Mathf.Min(1, background.b + .058f), 1);
 
-        private void LateUpdate() => Refresh(false);
+        private void LateUpdate() { if (Application.isPlaying) Refresh(false); }
 
         /// <summary>Fits the card and dots to the shape; only rebuilds when the board moves or the colours change.</summary>
         public void Refresh(bool force)
