@@ -5,21 +5,29 @@ using ArrowEscape.View;
 using UnityEngine;
 namespace ArrowEscape.UI
 {
-    /// <summary>Reusable scroll-grid tiles; large catalogs remain navigable by wheel or touch drag.</summary>
+    /// <summary>Numbered candy tiles grouped into world cards; large catalogs remain navigable by wheel or touch drag.</summary>
     public sealed class LevelSelectView : MonoBehaviour
     {
         private readonly List<UnityEngine.UI.Button> buttons = new List<UnityEngine.UI.Button>();
-        private readonly List<UnityEngine.UI.RawImage> thumbnails=new List<UnityEngine.UI.RawImage>();
-        private readonly LevelThumbnailRenderer renderer=new LevelThumbnailRenderer(new Color32(255,247,251,255),new Color32(59,42,143,255));   // Candy Pop: grape arrows on a white card (Step 19)
-        private readonly List<UnityEngine.UI.Image> rims=new List<UnityEngine.UI.Image>();
+        private readonly List<UnityEngine.UI.Image> faces=new List<UnityEngine.UI.Image>();
+        private readonly List<GameObject> rings=new List<GameObject>();
         private readonly List<GameObject> locks=new List<GameObject>();
-        private readonly Vector3[] corners=new Vector3[4],viewportCorners=new Vector3[4];
         private readonly List<StarDisplay> stars = new List<StarDisplay>();
-        private bool wasVisible;
+        private readonly List<RectTransform> worldCards = new List<RectTransform>();
+        private readonly List<UnityEngine.UI.Text> worldTitles = new List<UnityEngine.UI.Text>(), worldStars = new List<UnityEngine.UI.Text>();
+        private readonly List<float> tileY = new List<float>();
+        /// <summary>Levels per world card (Step 19, user pick 2C: numbered worlds).</summary>
+        public const int WorldSize = 24;
+        /// <summary>Tiles per row inside a world card.</summary>
+        public const int Columns = 4;
+        /// <summary>World colours: grape, bubblegum, mint, sky, honey, orange.</summary>
+        public static readonly Color[] WorldColors = { new Color32(108, 92, 231, 255), new Color32(255, 79, 163, 255), new Color32(24, 185, 120, 255), new Color32(64, 180, 245, 255), new Color32(255, 170, 0, 255), new Color32(255, 128, 50, 255) };
+        private static readonly Color LockedColor = new Color32(196, 188, 236, 255);
+        /// <summary>Current tile edge length in canvas units.</summary>
+        public float TileSize { get; private set; } = 180;
 
         private IReadOnlyList<LevelTile> tiles;
         private Action<int> start;
-        private UnityEngine.UI.GridLayoutGroup grid;
         private Vector2 lastSize = new Vector2(-1, -1);
         /// <summary>Screen root.</summary>
         public RectTransform Root { get; private set; }
@@ -55,35 +63,39 @@ namespace ArrowEscape.UI
             NeonKit.Title("LEVELS", header, Vector2.zero, 64);
             BackButton = NeonKit.IconButton("Back", header, "icon_back", new Vector2(-390, 0));
             BackButton.onClick.AddListener(() => onBack());
-            Scroll = UiFactory.ScrollGrid(safe); grid = Scroll.content.GetComponent<UnityEngine.UI.GridLayoutGroup>();
+            Scroll = UiFactory.ScrollGrid(safe);
+            // Manual layout: world cards with numbered candies instead of the plain grid.
+            DestroyImmediate(Scroll.content.GetComponent<UnityEngine.UI.ContentSizeFitter>()); DestroyImmediate(Scroll.content.GetComponent<UnityEngine.UI.GridLayoutGroup>());
         }
         /// <summary>Reuses all tile objects when count is unchanged; callbacks validate the current tile state.</summary>
         public void Refresh(IReadOnlyList<LevelTile> value)
         {
             tiles = value ?? Array.Empty<LevelTile>();
             while (buttons.Count > tiles.Count)
-            { int i = buttons.Count - 1; DestroyImmediate(buttons[i].gameObject); buttons.RemoveAt(i); thumbnails.RemoveAt(i); stars.RemoveAt(i); rims.RemoveAt(i); locks.RemoveAt(i); }
+            { int i = buttons.Count - 1; DestroyImmediate(buttons[i].transform.parent.gameObject); buttons.RemoveAt(i); faces.RemoveAt(i); rings.RemoveAt(i); stars.RemoveAt(i); locks.RemoveAt(i); }
             while (buttons.Count < tiles.Count)
             {
                 int index = buttons.Count;
-                var button = UiFactory.Button("Level " + (index + 1), Scroll.content, Vector2.zero);
+                var holder = UiFactory.Rect("Tile " + (index + 1), Scroll.content, new Vector2(180, 180), Vector2.zero);
+                holder.anchorMin = holder.anchorMax = new Vector2(0.5f, 1);
+                var ring = UiFactory.Rect("Ring", holder, Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
+                UiFactory.Stretch(ring.rectTransform); ring.rectTransform.offsetMin = new Vector2(-14, -10); ring.rectTransform.offsetMax = new Vector2(10, 14);
+                ring.sprite = BrandArt.SpriteOf("candy_chip", new Vector4(40, 40, 40, 40)); ring.type = UnityEngine.UI.Image.Type.Sliced; ring.color = new Color32(255, 224, 102, 255); ring.raycastTarget = false;
+                var button = UiFactory.Button("Level " + (index + 1), holder, Vector2.zero);
+                var rect = (RectTransform)button.transform; UiFactory.Stretch(rect);
+                var face = (UnityEngine.UI.Image)button.targetGraphic; GlassKit.Apply(face, GlassKit.Kind.Tile, WorldColors[0]);
+                NeonKit.SetRim(button.transform, "neon_btn_rim", NeonKit.ButtonBorder, Color.clear);
                 button.onClick.AddListener(() => { if (index < tiles.Count && tiles[index].State != LevelTileState.Locked) start(tiles[index].Index); });
                 button.gameObject.AddComponent<LockedTileTap>().Tapped += () => { if (!button.interactable) TapLocked(index); };
                 var label=button.GetComponentInChildren<UnityEngine.UI.Text>();
-                label.resizeTextForBestFit=false;label.supportRichText=true;label.horizontalOverflow=HorizontalWrapMode.Overflow;label.verticalOverflow=VerticalWrapMode.Overflow;label.lineSpacing=.82f;
-                label.rectTransform.anchorMin=new Vector2(0,.07f);label.rectTransform.anchorMax=new Vector2(1,.33f);
-                label.rectTransform.offsetMin=new Vector2(6,0);label.rectTransform.offsetMax=new Vector2(-6,0);label.fontSize=34;
-                var well=UiFactory.Rect("ThumbWell",button.transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
-                well.raycastTarget=false;well.color=new Color32(255,247,251,245);well.rectTransform.anchorMin=new Vector2(.12f,.48f);well.rectTransform.anchorMax=new Vector2(.88f,.92f);well.rectTransform.offsetMin=well.rectTransform.offsetMax=Vector2.zero;
-                var image=UiFactory.Rect("Thumbnail",button.transform,Vector2.zero,Vector2.zero).gameObject.AddComponent<UnityEngine.UI.RawImage>();
-                image.raycastTarget=false;image.rectTransform.anchorMin=new Vector2(.12f,.48f);image.rectTransform.anchorMax=new Vector2(.88f,.92f);
-                image.rectTransform.offsetMin=image.rectTransform.offsetMax=Vector2.zero;image.enabled=false;var aspect=image.gameObject.AddComponent<UnityEngine.UI.AspectRatioFitter>();aspect.aspectMode=UnityEngine.UI.AspectRatioFitter.AspectMode.HeightControlsWidth;aspect.aspectRatio=1;
-                var lockIcon=NeonKit.Icon("Lock",button.transform,"icon_lock",84,Vector2.zero);lockIcon.rectTransform.anchorMin=lockIcon.rectTransform.anchorMax=new Vector2(.5f,.70f);lockIcon.rectTransform.anchoredPosition=Vector2.zero;
-                var starRoot = UiFactory.Rect("SavedStars", button.transform, new Vector2(110,28), Vector2.zero);
-                var display = starRoot.gameObject.AddComponent<StarDisplay>(); display.Build(button.transform, 30, 36);
-                starRoot.anchorMin = starRoot.anchorMax = new Vector2(.5f,.405f); starRoot.anchoredPosition = Vector2.zero;
-                stars.Add(display);
-                thumbnails.Add(image);buttons.Add(button);rims.Add(button.transform.Find("Rim").GetComponent<UnityEngine.UI.Image>());locks.Add(lockIcon.gameObject);
+                label.resizeTextForBestFit=false;label.supportRichText=true;label.horizontalOverflow=HorizontalWrapMode.Overflow;label.verticalOverflow=VerticalWrapMode.Overflow;
+                label.rectTransform.anchorMin=new Vector2(0,.36f);label.rectTransform.anchorMax=new Vector2(1,.96f);
+                label.rectTransform.offsetMin=label.rectTransform.offsetMax=Vector2.zero;label.fontSize=64;label.color=Color.white;
+                var lockIcon=NeonKit.Icon("Lock",button.transform,"icon_lock",70,Vector2.zero);lockIcon.rectTransform.anchorMin=lockIcon.rectTransform.anchorMax=new Vector2(.5f,.6f);lockIcon.rectTransform.anchoredPosition=Vector2.zero;
+                var starRoot = UiFactory.Rect("SavedStars", button.transform, new Vector2(120,32), Vector2.zero);
+                var display = starRoot.gameObject.AddComponent<StarDisplay>(); display.Build(button.transform, 34, 40);
+                starRoot.anchorMin = starRoot.anchorMax = new Vector2(.5f,.24f); starRoot.anchoredPosition = Vector2.zero;
+                stars.Add(display); faces.Add(face); rings.Add(ring.gameObject); buttons.Add(button); locks.Add(lockIcon.gameObject);
             }
             for (int i = 0; i < tiles.Count; i++)
             {
@@ -91,53 +103,82 @@ namespace ArrowEscape.UI
                 bool locked = tile.State == LevelTileState.Locked, done = tile.State == LevelTileState.Completed;
                 button.interactable = !locked;
                 stars[i].SetCount(tile.BestStars); stars[i].gameObject.SetActive(done);
-                string detail = locked ? "Locked" : done ? (tile.BestMistakes == 0 && tile.BestUndos == 0 ? "Flawless" : tile.BestMistakes + " mistakes") : "Play";
-                button.GetComponentInChildren<UnityEngine.UI.Text>().text = "<size=32>" + tile.Number + "</size>  <size=16><color=#" + (done ? "FFE066" : locked ? "D9D2FF" : "FFFFFF") + ">" + detail + "</color></size>";
-                thumbnails[i].color=new Color(1,1,1,locked?.25f:1);
+                var label = button.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                label.text = locked ? "" : "<size=" + (tile.Number >= 100 ? 54 : 64) + ">" + tile.Number + "</size>";
+                label.gameObject.SetActive(!locked);
+                faces[i].color = locked ? LockedColor : WorldColors[(tile.Index / WorldSize) % WorldColors.Length];
+                var colors = button.colors; colors.disabledColor = Color.white; button.colors = colors;
                 locks[i].SetActive(locked);
-                NeonKit.Style(button, tile.IsResume && !locked ? NeonButtonStyle.Primary : NeonButtonStyle.Normal);
-                rims[i].color = locked ? NeonKit.Dim : done ? NeonKit.Gold : tile.IsResume ? NeonKit.Bright : NeonKit.Cyan;
+                rings[i].SetActive(tile.IsResume && !locked);
             }
-            Canvas.ForceUpdateCanvases(); UpdateLayout(); RevealResume();
+            BuildWorldCards();
+            lastSize = new Vector2(-1, -1); UpdateLayout(); RevealResume();
         }
+
+        private void BuildWorldCards()
+        {
+            int worlds = (tiles.Count + WorldSize - 1) / WorldSize;
+            while (worldCards.Count > worlds) { int i = worldCards.Count - 1; DestroyImmediate(worldCards[i].gameObject); worldCards.RemoveAt(i); worldTitles.RemoveAt(i); worldStars.RemoveAt(i); }
+            while (worldCards.Count < worlds)
+            {
+                var card = UiFactory.Rect("World " + (worldCards.Count + 1), Scroll.content, Vector2.zero, Vector2.zero);
+                card.anchorMin = card.anchorMax = new Vector2(0.5f, 1); card.pivot = new Vector2(0.5f, 1); card.SetAsFirstSibling();
+                var image = card.gameObject.AddComponent<UnityEngine.UI.Image>(); image.sprite = BrandArt.SpriteOf("candy_card_white", new Vector4(70, 70, 70, 70));
+                image.type = UnityEngine.UI.Image.Type.Sliced; image.color = new Color(1, 1, 1, 0.62f); image.raycastTarget = false;
+                var title = BrandArt.Text("Title", card, "", 44, new Vector2(500, 70), Vector2.zero, BrandArt.Ink); title.alignment = TextAnchor.MiddleLeft;
+                var outline = title.GetComponent<UnityEngine.UI.Outline>(); if (outline != null) outline.enabled = false;
+                var total = BrandArt.Text("Stars", card, "", 38, new Vector2(320, 70), Vector2.zero, new Color32(255, 170, 0, 255)); total.alignment = TextAnchor.MiddleRight;
+                var o2 = total.GetComponent<UnityEngine.UI.Outline>(); if (o2 != null) o2.effectColor = new Color(0.55f, 0.32f, 0f, 0.6f);
+                foreach (var t in new[] { title.rectTransform, total.rectTransform }) { t.anchorMin = t.anchorMax = t.pivot = new Vector2(t == title.rectTransform ? 0 : 1, 1); }
+                worldCards.Add(card); worldTitles.Add(title); worldStars.Add(total);
+            }
+            for (int w = 0; w < worlds; w++)
+            {
+                int first = w * WorldSize, last = Mathf.Min(tiles.Count, first + WorldSize), earned = 0;
+                for (int i = first; i < last; i++) earned += Mathf.Clamp(tiles[i].BestStars, 0, 3);
+                worldTitles[w].text = "WORLD " + (w + 1);
+                worldStars[w].text = "★ " + earned + "/" + (last - first) * 3;
+            }
+        }
+
         /// <summary>Scrolls the continue tile into the viewport after layout is calculated.</summary>
         public void RevealResume()
         {
-            if (tiles == null || !Root.gameObject.activeInHierarchy) return;
+            if (tiles == null || Root == null || !Root.gameObject.activeInHierarchy) return;
             Canvas.ForceUpdateCanvases();
-            for (int i = 0; i < tiles.Count; i++) if (tiles[i].IsResume)
+            for (int i = 0; i < tiles.Count && i < tileY.Count; i++) if (tiles[i].IsResume)
             {
                 float height = Scroll.content.rect.height - Scroll.viewport.rect.height;
-                float row = i / grid.constraintCount;
-                float y = row * (grid.cellSize.y + grid.spacing.y);
+                float y = Mathf.Max(0, tileY[i] - TileSize);
                 Scroll.verticalNormalizedPosition = height > 0 ? 1 - Mathf.Clamp01(y / height) : 1;
                 break;
             }
         }
-        private void Update()
-        {
-            bool showing=Root!=null&&Root.gameObject.activeInHierarchy;
-            if(!showing){if(wasVisible)ClearThumbnails();wasVisible=false;return;}wasVisible=true;
-            if(tiles==null)return;renderer.BeginFrame();Scroll.viewport.GetWorldCorners(viewportCorners);
-            for(int i=0;i<tiles.Count;i++)
-            {
-                thumbnails[i].rectTransform.GetWorldCorners(corners);
-                if(corners[2].y>=viewportCorners[0].y&&corners[0].y<=viewportCorners[2].y&&corners[2].x>=viewportCorners[0].x&&corners[0].x<=viewportCorners[2].x)renderer.Request(tiles[i].Id);
-            }
-            renderer.Tick();for(int i=0;i<tiles.Count;i++){Texture2D texture=renderer.GetCached(tiles[i].Id);thumbnails[i].texture=texture;thumbnails[i].enabled=texture!=null;}
-        }
-        private void ClearThumbnails(){foreach(var image in thumbnails)if(image!=null){image.texture=null;image.enabled=false;}renderer.Dispose();}
-        private void OnDisable()=>ClearThumbnails();
-        private void OnDestroy(){ClearThumbnails();}
         private void LateUpdate() => UpdateLayout();
         private void UpdateLayout()
         {
-            if (Scroll == null) return;
+            if (Scroll == null || tiles == null) return;
             Vector2 size = Scroll.viewport.rect.size; if (size == lastSize || size.x <= 0) return; lastSize = size;
-            int columns = size.x >= 1340 && size.x > size.y ? 6 : 4;
-            grid.constraintCount = columns;
-            float cell = Mathf.Max(200, (size.x - 20 - (columns - 1) * 20) / columns);
-            grid.cellSize = new Vector2(cell, cell);
+            const float margin = 12, pad = 30, gap = 26, header = 96, cardGap = 34;
+            float cardWidth = Mathf.Min(size.x - margin * 2, 1000);
+            TileSize = Mathf.Floor((cardWidth - pad * 2 - gap * (Columns - 1)) / Columns);
+            float y = margin; tileY.Clear();
+            for (int w = 0; w < worldCards.Count; w++)
+            {
+                int first = w * WorldSize, last = Mathf.Min(tiles.Count, first + WorldSize), rows = (last - first + Columns - 1) / Columns;
+                float cardHeight = header + rows * (TileSize + gap) - gap + pad;
+                var card = worldCards[w]; card.sizeDelta = new Vector2(cardWidth, cardHeight); card.anchoredPosition = new Vector2(0, -y);
+                worldTitles[w].rectTransform.anchoredPosition = new Vector2(pad, -14); worldStars[w].rectTransform.anchoredPosition = new Vector2(-pad, -14);
+                for (int i = first; i < last; i++)
+                {
+                    int k = i - first, row = k / Columns, col = k % Columns;
+                    float x = -cardWidth / 2 + pad + col * (TileSize + gap) + TileSize / 2, ty = y + header + row * (TileSize + gap) + TileSize / 2;
+                    var holder = (RectTransform)buttons[i].transform.parent; holder.sizeDelta = new Vector2(TileSize, TileSize); holder.anchoredPosition = new Vector2(x, -ty);
+                    tileY.Add(ty);
+                }
+                y += cardHeight + cardGap;
+            }
+            Scroll.content.sizeDelta = new Vector2(0, y + margin);
         }
     }
 }

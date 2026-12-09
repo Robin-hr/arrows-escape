@@ -16,6 +16,8 @@ namespace ArrowEscape.UI
         private static readonly Color32 Rim = new Color32(12, 10, 44, 245), Road = new Color32(44, 36, 118, 255), RoadEdge = new Color32(70, 60, 170, 255);
         private static readonly Color32 Lit = new Color32(255, 196, 70, 255), LitEdge = new Color32(255, 120, 200, 255);
         private static readonly Color32 Dash = new Color32(235, 240, 255, 150), DashLit = new Color32(255, 255, 240, 230);
+        private static readonly Color32 CandyTrail = new Color32(255, 255, 255, 70), CandyEdge = new Color32(255, 255, 255, 0);
+        private static readonly Color32 Dot = new Color32(255, 255, 255, 255), DotLit = new Color32(255, 184, 0, 255);
         private float from, to, lit = -1;
         private int count;
 
@@ -37,11 +39,9 @@ namespace ArrowEscape.UI
             if (count <= 0) return;
             float a = Mathf.Max(-0.7f, from), b = Mathf.Min(count - 0.3f, to);
             if (b <= a) return;
-            Strip(vh, a, b, 130, GlowEdge, Glow);
-            Strip(vh, a, b, 74, Rim, Rim);
-            Strip(vh, a, b, 58, RoadEdge, Road);
-            if (lit > a) Strip(vh, a, Mathf.Min(b, lit), 40, LitEdge, Lit);
-            Dashes(vh, a, b);
+            // Step 19 (user pick: candy path): a soft white trail with round candy dots; dots behind the player turn honey.
+            Strip(vh, a, b, 120, CandyEdge, CandyTrail);
+            Dots(vh, a, b);
         }
 
         private static Vector2 Point(float t) => new Vector2(JourneyLayout.X(t), JourneyLayout.Y(t));
@@ -65,6 +65,19 @@ namespace ArrowEscape.UI
                 int k = start + (i - 1) * 3;
                 vh.AddTriangle(k, k + 3, k + 4); vh.AddTriangle(k, k + 4, k + 1);
                 vh.AddTriangle(k + 1, k + 4, k + 5); vh.AddTriangle(k + 1, k + 5, k + 2);
+            }
+        }
+
+        private void Dots(VertexHelper vh, float a, float b)
+        {
+            const float period = 0.16f, radius = 11f; const int sides = 10;
+            float t = Mathf.Ceil(a / period) * period;
+            for (; t <= b; t += period)
+            {
+                Color32 c = t < lit ? DotLit : Dot; Vector2 p = Point(t);
+                int k = vh.currentVertCount; vh.AddVert(p, c, Vector4.zero);
+                for (int s = 0; s < sides; s++) { float ang = s * Mathf.PI * 2 / sides; vh.AddVert(p + new Vector2(Mathf.Cos(ang), Mathf.Sin(ang)) * radius, c, Vector4.zero); }
+                for (int s = 0; s < sides; s++) vh.AddTriangle(k, k + 1 + s, k + 1 + (s + 1) % sides);
             }
         }
 

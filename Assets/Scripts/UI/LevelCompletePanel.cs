@@ -56,7 +56,7 @@ namespace ArrowEscape.UI
             for(int i=0;i<=30;i++){coinFrames[i]="+"+Mathf.RoundToInt(Mathf.Lerp(0,amount,i/30f));trophyFrames[i]="+"+Mathf.RoundToInt(Mathf.Lerp(0,trophyAmount,i/30f));}
             CoinsText.text=coinFrames[0];TrophiesText.text=trophyFrames[0];coinLine.gameObject.SetActive(false);trophyLine.gameObject.SetActive(false);PromotionText.gameObject.SetActive(false);
             // Coins alone stay centred; with trophies the two rewards sit side by side.
-            coinLine.anchoredPosition=new Vector2(trophyAmount>0?-130:0,-70);
+            coinLine.anchoredPosition=new Vector2(trophyAmount>0?-130:0,35);
             if(promoted){PromotionText.text="PROMOTED TO "+LeagueArt.Name(league)+" LEAGUE!";PromotionText.color=LeagueArt.Tint(league);}
         }
 
@@ -136,44 +136,52 @@ namespace ArrowEscape.UI
             overlay = UiFactory.Panel("LevelCompleteOverlay", canvas, ViewTheme.PanelDim, true);
             card = UiFactory.Panel("Card", overlay, ViewTheme.PanelCard);
             card.anchorMin = card.anchorMax = card.pivot = new Vector2(0.5f, 0.5f);
-            card.sizeDelta = new Vector2(900, 1060);
+            card.sizeDelta = new Vector2(900, 980);
             card.anchoredPosition = Vector2.zero;
+            // Step 19 (user pick 3B): white candy card with a pink ribbon over a light sky veil.
+            overlay.GetComponent<UnityEngine.UI.Image>().color = new Color(0.50f, 0.83f, 1f, 0.62f);
+            var cardImage = card.GetComponent<UnityEngine.UI.Image>();
+            var white = BrandArt.SpriteOf("candy_card_white", new Vector4(70, 70, 70, 70));
+            if (white != null) { cardImage.sprite = white; cardImage.type = UnityEngine.UI.Image.Type.Sliced; cardImage.color = Color.white; }
+            NeonKit.SetRim(card, "neon_panel_rim", NeonKit.PanelBorder, Color.clear);
             Confetti = UiFactory.Rect("Confetti", overlay, Vector2.zero, Vector2.zero).gameObject.AddComponent<ConfettiView>();
             UiFactory.Stretch(Confetti.rectTransform); Confetti.raycastTarget = false; NeonKit.Isolate(Confetti.gameObject);
-            BrandArt.Text("Title", card, "LEVEL COMPLETE", 58, new Vector2(850, 90), new Vector2(0, 440), new Color32(255, 214, 92, 255));
-            var starRoot = UiFactory.Rect("EarnedStars", card, new Vector2(450,120), new Vector2(0,330));
-            Stars = starRoot.gameObject.AddComponent<StarDisplay>(); Stars.Build(card, 110, 150);
-            starRoot.anchoredPosition = new Vector2(0,330);
+            BrandArt.Image("Ribbon", card, "candy_ribbon", new Vector2(1040, 187), new Vector2(0, 470));
+            BrandArt.Text("Title", card, "LEVEL COMPLETE!", 58, new Vector2(760, 90), new Vector2(0, 488), Color.white);
+            var starRoot = UiFactory.Rect("EarnedStars", card, new Vector2(500,140), new Vector2(0,630));
+            Stars = starRoot.gameObject.AddComponent<StarDisplay>(); Stars.Build(card, 130, 165);
+            starRoot.anchoredPosition = new Vector2(0,630);
             Stars.Presented += OnStarPresented;
-            MovesText = UiFactory.Text("StarMoves", card, "", 40, new Vector2(850,60), new Vector2(0,240));
-            MistakesText = UiFactory.Text("Mistakes", card, "", 38, new Vector2(400, 60), new Vector2(-190, 170));
-            UndosText = UiFactory.Text("Undos", card, "", 38, new Vector2(400, 60), new Vector2(190, 170));
-            FlawlessText = UiFactory.Text("Flawless", card, "Flawless!", 44, new Vector2(850, 65), new Vector2(0, 105));
-            BestText = UiFactory.Text("Best", card, "", 34, new Vector2(850, 55), new Vector2(0, 50));
-            BestNoticeText = UiFactory.Text("BestNotice", card, "", 40, new Vector2(850, 60), new Vector2(0, -5));
-            AllCompleteText = UiFactory.Text("AllComplete", card, "All levels complete!", 38, new Vector2(850, 60), new Vector2(0, -122));
-            coinLine=UiFactory.Rect("CoinReward",card,new Vector2(220,48),new Vector2(0,-70));
+            MovesText = UiFactory.Text("StarMoves", card, "", 44, new Vector2(850,60), new Vector2(0,345));
+            MistakesText = UiFactory.Text("Mistakes", card, "", 36, new Vector2(400, 56), new Vector2(-170, 280));
+            UndosText = UiFactory.Text("Undos", card, "", 36, new Vector2(400, 56), new Vector2(170, 280));
+            FlawlessText = UiFactory.Text("Flawless", card, "Flawless!", 44, new Vector2(850, 65), new Vector2(0, 215));
+            BestText = UiFactory.Text("Best", card, "", 32, new Vector2(850, 52), new Vector2(0, 158));
+            BestNoticeText = UiFactory.Text("BestNotice", card, "", 40, new Vector2(850, 60), new Vector2(0, 102));
+            AllCompleteText = UiFactory.Text("AllComplete", card, "All levels complete!", 38, new Vector2(850, 60), new Vector2(0, -40));
+            foreach (var t in new[] { MovesText, MistakesText, UndosText, AllCompleteText }) t.color = BrandArt.Ink;
+            BestText.color = new Color32(91, 79, 134, 255);
+            coinLine=UiFactory.Rect("CoinReward",card,new Vector2(220,48),new Vector2(0,35));
             UiStyle.Icon("Coin",coinLine,UiSpriteShape.Coin,new Vector2(-62,0),42,UiStyle.Gold);
-            CoinsText=UiFactory.Text("Coins",coinLine,"",40,new Vector2(150,48),new Vector2(40,0));CoinsText.color=UiStyle.Ink;CoinsText.verticalOverflow=VerticalWrapMode.Overflow;CoinsText.horizontalOverflow=HorizontalWrapMode.Overflow;CoinsText.alignment=TextAnchor.MiddleLeft;
+            CoinsText=UiFactory.Text("Coins",coinLine,"",40,new Vector2(150,48),new Vector2(40,0));CoinsText.color=BrandArt.Ink;CoinsText.verticalOverflow=VerticalWrapMode.Overflow;CoinsText.horizontalOverflow=HorizontalWrapMode.Overflow;CoinsText.alignment=TextAnchor.MiddleLeft;
             coinLine.gameObject.SetActive(false);
-            trophyLine=UiFactory.Rect("TrophyReward",card,new Vector2(220,48),new Vector2(130,-70));
+            trophyLine=UiFactory.Rect("TrophyReward",card,new Vector2(220,48),new Vector2(130,35));
             NeonKit.Icon("Trophy",trophyLine,"icon_trophy",50,new Vector2(-62,2));
             TrophiesText=UiFactory.Text("Trophies",trophyLine,"",40,new Vector2(150,48),new Vector2(40,0));TrophiesText.color=new Color32(255,214,92,255);TrophiesText.verticalOverflow=VerticalWrapMode.Overflow;TrophiesText.horizontalOverflow=HorizontalWrapMode.Overflow;TrophiesText.alignment=TextAnchor.MiddleLeft;
             trophyLine.gameObject.SetActive(false);
-            PromotionText=BrandArt.Text("Promotion",card,"",34,new Vector2(850,60),new Vector2(0,-122),Color.white);
+            PromotionText=BrandArt.Text("Promotion",card,"",34,new Vector2(850,60),new Vector2(0,-40),Color.white);
             PromotionText.gameObject.SetActive(false);
             // Step 18: one wide primary NEXT LEVEL action, then Replay / Levels / Home as an even secondary row.
-            NextButton = UiFactory.Button("Next Level", card, new Vector2(0, -235), NeonButtonStyle.Primary);
+            NextButton = UiFactory.Button("Next Level", card, new Vector2(0, -150), NeonButtonStyle.Primary);
             ((RectTransform)NextButton.transform).sizeDelta = new Vector2(700, 130);
-            ReplayButton = UiFactory.Button("Replay", card, new Vector2(-272, -390));
-            LevelsButton = UiFactory.Button("Levels", card, new Vector2(0, -390));
-            foreach (var button in new[] { ReplayButton, LevelsButton })
-                ((RectTransform)button.transform).sizeDelta = new Vector2(250, 110);
-            NeonKit.WithIcon(ReplayButton, "icon_restart", 50); NeonKit.WithIcon(NextButton, "icon_next", 50); NeonKit.WithIcon(LevelsButton, "icon_levels", 54);
-            FlawlessText.color = new Color32(125, 255, 176, 255); BestNoticeText.color = new Color32(255, 214, 92, 255);
+            NeonKit.WithIcon(NextButton, "icon_next", 50);
+            var nextLabel = NextButton.GetComponentInChildren<UnityEngine.UI.Text>(); nextLabel.resizeTextMaxSize = 54; nextLabel.text = "NEXT LEVEL";
+            // Replay / Levels / Home: round sticker icon buttons in one row.
+            ReplayButton = RoundAction("Replay", "icon_restart", -210);
+            LevelsButton = RoundAction("Levels", "icon_levels", 0);
+            HomeButton = RoundAction("Home", "icon_home", 210);
+            FlawlessText.color = new Color32(24, 170, 110, 255); BestNoticeText.color = new Color32(255, 79, 163, 255);
             LevelsButton.onClick.AddListener(() => { if (IsVisible) LevelsRequested?.Invoke(); });
-            HomeButton = UiFactory.Button("Home", card, new Vector2(272, -390));
-            ((RectTransform)HomeButton.transform).sizeDelta = new Vector2(250, 110); NeonKit.WithIcon(HomeButton, "icon_home", 52);
             HomeButton.onClick.AddListener(() => { if (IsVisible) HomeRequested?.Invoke(); });
             BestText.gameObject.SetActive(false);
             BestNoticeText.gameObject.SetActive(false);
@@ -212,6 +220,16 @@ namespace ArrowEscape.UI
             NextButton.interactable = canGoNext;
             AllCompleteText.gameObject.SetActive(isLastLevel && allCompleted);
         }
+        private UnityEngine.UI.Button RoundAction(string name, string icon, float x)
+        {
+            var button = UiFactory.Button(name, card, new Vector2(x, -330));
+            ((RectTransform)button.transform).sizeDelta = new Vector2(150, 150);
+            var image = (UnityEngine.UI.Image)button.targetGraphic; var round = BrandArt.SpriteOf("candy_round");
+            if (round != null) { image.sprite = round; image.type = UnityEngine.UI.Image.Type.Simple; image.preserveAspect = true; }
+            var label = button.GetComponentInChildren<UnityEngine.UI.Text>(); if (label != null) label.gameObject.SetActive(false);
+            NeonKit.Icon("Icon", button.transform, icon, 72, new Vector2(-3, 3));
+            return button;
+        }
         /// <summary>Hides the completion overlay.</summary>
         public void Hide() { if (overlay != null) overlay.gameObject.SetActive(false); }
         private void OnStarPresented(int index) => StarPresented?.Invoke(index);
@@ -221,8 +239,9 @@ namespace ArrowEscape.UI
             Vector2 size = safeArea.rect.size;
             if (lastSize == size) return;
             lastSize = size;
-            fitScale = Mathf.Min(1, size.x * 0.9f / 900, size.y * 0.9f / 1160); ApplyPop();
+            fitScale = Mathf.Min(1, size.x * 0.9f / 1040, size.y * 0.9f / 1400); ApplyPop();
             card.position = safeArea.TransformPoint(safeArea.rect.center);
+            card.localPosition += new Vector3(0, -90 * fitScale, 0);   // stars sit above the card, so the group is centred
         }
     }
 }

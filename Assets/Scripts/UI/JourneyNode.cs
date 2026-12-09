@@ -60,11 +60,11 @@ namespace ArrowEscape.UI
             Rect.anchoredPosition = new Vector2(JourneyLayout.X(tile.Index), JourneyLayout.Y(tile.Index));
             string art = milestone ? "Journey/jn_boss" : tile.State == LevelTileState.Completed ? "Journey/jn_done" : tile.State == LevelTileState.Unlocked ? "Journey/jn_open" : "Journey/jn_locked";
             Ball.sprite = BrandArt.SpriteOf(art);
-            Ball.color = milestone && tile.State == LevelTileState.Locked ? new Color(0.55f, 0.52f, 0.7f, 1) : Color.white;
+            Ball.color = milestone && tile.State == LevelTileState.Locked ? new Color(0.78f, 0.75f, 0.93f, 1) : Color.white;
             Button.interactable = tile.State != LevelTileState.Locked;
             Number.text = tile.Number.ToString();
             Number.fontSize = tile.Number >= 100 ? 34 : 40;
-            Number.color = tile.State == LevelTileState.Locked ? new Color32(176, 170, 220, 255) : Color.white;
+            Number.color = tile.State == LevelTileState.Locked ? new Color32(255, 255, 255, 220) : Color.white;   // candy gumdrops (Step 19)
             Number.rectTransform.anchoredPosition = new Vector2(0, tile.State == LevelTileState.Locked ? 14 : 2);
             lockIcon.gameObject.SetActive(tile.State == LevelTileState.Locked);
             for (int i = 0; i < 3; i++)

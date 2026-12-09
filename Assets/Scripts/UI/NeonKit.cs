@@ -78,7 +78,7 @@ namespace ArrowEscape.UI
             if (text.GetComponent<UnityEngine.UI.Outline>() == null)
             {
                 var outline = text.gameObject.AddComponent<UnityEngine.UI.Outline>();
-                outline.effectColor = new Color(0.17f, 0.11f, 0.32f, 0.9f); outline.effectDistance = new Vector2(2, -2);
+                outline.effectColor = new Color(0.17f, 0.11f, 0.32f, 1f); outline.effectDistance = new Vector2(3, -3);   // sticker labels (Step 19)
             }
         }
 

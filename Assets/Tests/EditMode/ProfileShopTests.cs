@@ -138,7 +138,7 @@ namespace ArrowEscape.Tests
             {
                 scene.Flow.MainMenu.LevelsButton.onClick.Invoke(); var levels = scene.Flow.Levels;
                 var first = levels.TileButtons[0].GetComponentInChildren<UnityEngine.UI.Text>().text;
-                Assert.That(first, Does.Contain(">1<")); Assert.That(first, Does.Contain("Play"));
+                Assert.That(first, Does.Contain(">1<"));
                 Assert.That(levels.TileButtons[1].transform.Find("Lock").gameObject.activeSelf, Is.True);
                 Assert.That(levels.TileButtons[0].transform.Find("Lock").gameObject.activeSelf, Is.False);
             }

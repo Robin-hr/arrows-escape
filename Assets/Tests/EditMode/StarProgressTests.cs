@@ -53,7 +53,7 @@ namespace ArrowEscape.Tests
             }
         }
         /// <summary>Verifies star rules, presentation or persistence at their observable boundary.</summary>
-        [Test] public void ActualSelectStarsSitBetweenThumbnailAndNumber()
+        [Test] public void ActualSelectStarsSitUnderTheNumber()
         {
             var host=new GameObject("Select",typeof(RectTransform),typeof(Canvas));
             try
@@ -69,10 +69,11 @@ namespace ArrowEscape.Tests
                     if(i!=0)continue;
                     Assert.That(stars.Count,Is.EqualTo(3));
                     var top=new Vector3[4];var middle=new Vector3[4];var bottom=new Vector3[4];
-                    tile.GetComponentInChildren<UnityEngine.UI.RawImage>().rectTransform.GetWorldCorners(top);
+                    // Step 19 numbered worlds: the number sits on top, the stars under it, inside the tile.
+                    tile.GetComponentInChildren<UnityEngine.UI.Text>().rectTransform.GetWorldCorners(top);
                     ((RectTransform)stars.transform).GetWorldCorners(middle);
-                    tile.GetComponentInChildren<UnityEngine.UI.Text>().rectTransform.GetWorldCorners(bottom);
-                    Assert.That(middle[2].y,Is.LessThanOrEqualTo(top[0].y));Assert.That(middle[0].y,Is.GreaterThanOrEqualTo(bottom[2].y));
+                    ((RectTransform)tile.transform).GetWorldCorners(bottom);
+                    Assert.That(middle[2].y,Is.LessThanOrEqualTo(top[0].y));Assert.That(middle[0].y,Is.GreaterThanOrEqualTo(bottom[0].y));
                 }
             }
             finally {UnityEngine.Object.DestroyImmediate(host);}
