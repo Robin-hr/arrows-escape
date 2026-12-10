@@ -2,35 +2,40 @@ APP NAME (30)
 Arrows Escape: Arrow Puzzle
 
 SHORT DESCRIPTION (80)
-Arrows puzzle: tap arrows out of the maze, free keys, unlock padlocks. Offline!
+Tap arrows out of the maze! Relaxing, tricky arrow puzzles you can play offline.
 
 FULL DESCRIPTION
-Tap an arrow and it flies off the board, but only if nothing stands in its way. Pick the wrong one and you lose a heart. Clear every arrow to win.
+Tap an arrow and it flies off the board, but only if nothing stands in its way. Pick the wrong one and you lose a heart. Clear every arrow to win!
 
-Arrows Escape is an arrows puzzle game that starts gentle and gets seriously hard: big boards packed with long, winding arrows, where only a few can move at any moment. Some arrows are padlocked, and only the arrow carrying the matching key can open them. Plan every move, escape the arrow maze, become the Keymaster.
+Arrows Escape is a colourful arrow puzzle game that starts relaxing and grows into a real brain teaser: huge boards packed with long, winding arrows where only a few can move at a time. Think ahead, find the right order and escape the arrow maze.
 
 WHY PLAYERS LOVE IT
-• 360 levels, from quick warm-ups to huge Super Hard boards
-• Padlocks and keys: a padlocked arrow will not move until its key arrow has escaped
-• The Journey: 200 picture puzzles shaped like animals, vehicles, food and more, with gift boxes to win
-• A new Daily Puzzle every day, with streak badges from Rookie to Elite
-• A calm paper look: every arrow style brings its own board colour, always in strong contrast, plus a night board
-• Daily Puzzle reminders, weekend sales and festival gifts (turn reminders on or off any time)
-• 19 animated arrow skins (fire, frost, plasma, cyber, phoenix and more), each in its own colours, plus avatars, frames and tap sounds, all earned with coins from playing
+• Hundreds of levels, from quick warm-ups to giant Super Hard boards
+• The Journey: picture puzzles shaped like animals, vehicles, food and more, along a sweet candy trail with gift boxes to open
+• A new Daily Puzzle every day, plus daily rewards and streak badges
+• Every arrow has a clear shape: a triangle head and a box tail, so you always know which way it goes
+• Bright day boards and a calm night board
+• Collect unique arrow styles, avatars and frames with coins you earn by playing
 • Hints and undo when you are stuck, three hearts per level
-• World ranking and leagues
-• Play offline, no ads, no account, no real-money purchases
+• Win up to three stars on every level
+• Play offline, anytime, no account needed
 
 HOW TO PLAY
-1. Tap an arrow to send it flying in the direction it points.
+1. Tap an arrow to send it flying the way it points.
 2. If another arrow blocks the way, you lose a heart.
-3. A padlocked arrow waits for its key arrow to leave first.
+3. Plan the order: free the arrows on the outside first.
 4. Clear the board to win stars and coins.
 
-If you enjoy arrow puzzles, arrow escape games, logic mazes and brain teasers, Arrows Escape will keep your mind sharp. How far can you get?
+Love logic puzzles, mazes and brain games? Arrows Escape keeps your mind sharp, one tap at a time. How far can you get?
+
+Arrows Escape is free to play and shows ads when your device is online.
+Privacy policy: https://sssss.co.in/arrows-escape/privacy.html
+Terms and conditions: https://sssss.co.in/arrows-escape/terms.html
 
 CATEGORY: Games > Puzzle
-TAGS: Logic, Brain games, Offline, Single player
+CONTACT: contact@sssss.co.in | +916383114161 | https://sssss.co.in
 PACKAGE: com.hebrusrobin.arrowskeymaster
-PRIVACY POLICY: https://claude.ai/artifact/7s1S1V9Fn5WUrxvUv2qQds
-TERMS & CONDITIONS: https://claude.ai/artifact/UoeB4W7pdEbPtQK4gScL8D
+PRIVACY POLICY: https://sssss.co.in/arrows-escape/privacy.html
+TERMS & CONDITIONS: https://sssss.co.in/arrows-escape/terms.html
+GRAPHICS: StoreListing/v2 (feature_graphic.png, screenshot_1..7.png, phone + 7in + 10in); icon_512.png
+INTERNAL TEST LINK: https://play.google.com/apps/internaltest/4701096940011177692 (testers: TestersFamily)

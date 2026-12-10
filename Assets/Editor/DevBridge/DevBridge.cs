@@ -173,7 +173,7 @@ namespace ArrowEscape.DevBridge
                     if (paren > 0 && target.EndsWith(")", StringComparison.Ordinal)) { argument = target.Substring(paren + 1, target.Length - paren - 2); target = target.Substring(0, paren); }
                     int dot = target.IndexOf('.');
                     if (dot > 0) { typeName = target.Substring(0, dot); target = target.Substring(dot + 1); }
-                    Type type = Type.GetType("ArrowEscape.UI." + typeName + ", ArrowEscape.UI");
+                    Type type = Type.GetType("ArrowEscape.UI." + typeName + ", ArrowEscape.UI") ?? Type.GetType("ArrowEscape.View." + typeName + ", ArrowEscape.View");
                     UnityEngine.Object flow = type == null ? null : UnityEngine.Object.FindFirstObjectByType(type);
                     MethodInfo method = null; object[] args = null;
                     if (type != null && argument == null) method = type.GetMethod(target, BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic, null, Type.EmptyTypes, null);
