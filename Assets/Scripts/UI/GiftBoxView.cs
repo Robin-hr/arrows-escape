@@ -70,7 +70,9 @@ namespace ArrowEscape.UI
             Root = UiFactory.ScreenRoot("JourneyGift", parent, new Color(0.36f, 0.27f, 0.80f, 0.97f), out var safe);
             // A fully opaque backdrop so the level-complete card underneath never shows through the gift scene.
             var cover = UiFactory.Rect("Backdrop", Root, Vector2.zero, Vector2.zero).gameObject.AddComponent<UnityEngine.UI.Image>();
-            UiFactory.Stretch(cover.rectTransform); cover.color = new Color(0.40f, 0.31f, 0.86f, 1f);   // Candy Pop grape (Step 19) cover.raycastTarget = false; cover.rectTransform.SetAsFirstSibling();
+            UiFactory.Stretch(cover.rectTransform); cover.color = new Color(0.40f, 0.31f, 0.86f, 1f);   // Candy Pop grape (Step 19)
+            // Behind everything and click-through, so the box and COLLECT stay visible and tappable.
+            cover.raycastTarget = false; cover.rectTransform.SetAsFirstSibling();
             card = UiFactory.Column(safe, 900, 1300);
             BrandArt.Text("Title", card, "JOURNEY GIFT", 64, new Vector2(860, 100), new Vector2(0, 540), new Color32(255, 214, 92, 255));
             raysImage = BrandArt.Image("Rays", card, "Gift/gift_rays", new Vector2(1000, 1000), new Vector2(0, 80)); rays = raysImage.rectTransform;

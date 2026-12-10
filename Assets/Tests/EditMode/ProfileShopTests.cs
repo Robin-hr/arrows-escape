@@ -56,12 +56,12 @@ namespace ArrowEscape.Tests
             {
                 float now = 0; scene.Flow.Clock = () => now;
                 scene.Flow.MainMenu.CoinsButton.onClick.Invoke();
-                Assert.That(scene.Flow.Shop.IsVisible, Is.True, "first tap still opens the shop");
-                for (int i = 0; i < 4; i++) { now += 0.25f; scene.Flow.Shop.CoinsButton.onClick.Invoke(); }
+                Assert.That(scene.Flow.CoinStore.IsVisible, Is.True, "Step 21: first tap opens the Coin Store");
+                for (int i = 0; i < 4; i++) { now += 0.25f; scene.Flow.MainMenu.CoinsButton.onClick.Invoke(); }
                 Assert.That(scene.Bootstrap.Inventory.State.Coins, Is.EqualTo(EconomyConfig.DeveloperGrant));
                 Assert.That(scene.Inventory.Saved.Coins, Is.EqualTo(EconomyConfig.DeveloperGrant));
                 Assert.That(scene.Flow.Toast.IsVisible, Is.True); Assert.That(scene.Flow.Toast.Message.text, Does.Contain("50,000"));
-                now += 0.25f; scene.Flow.Shop.CoinsButton.onClick.Invoke();
+                now += 0.25f; scene.Flow.MainMenu.CoinsButton.onClick.Invoke();
                 Assert.That(scene.Bootstrap.Inventory.State.Coins, Is.EqualTo(EconomyConfig.DeveloperGrant));
                 scene.Flow.Toast.Tick(3); Assert.That(scene.Flow.Toast.IsVisible, Is.False);
             }

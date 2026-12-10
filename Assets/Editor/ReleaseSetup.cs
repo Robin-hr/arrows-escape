@@ -72,9 +72,9 @@ namespace ArrowEscape.EditorTools
         }
 
         /// <summary>Release version shown in stores and in the APK.</summary>
-        public const string Version = "0.6.1";
+        public const string Version = "0.6.2";
         /// <summary>Android version code (increase for every upload).</summary>
-        public const int AndroidVersionCode = 7;
+        public const int AndroidVersionCode = 8;
 
         // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (ads, Step 19) and edge-to-edge drawing,
         // iOS full screen, desktop portrait windows that can be resized.
@@ -123,6 +123,9 @@ namespace ArrowEscape.EditorTools
         {
             PlayerSettings.SplashScreen.backgroundColor = new Color32(127, 205, 255, 255);   // Candy Pop sky
             try { PlayerSettings.SplashScreen.showUnityLogo = false; } catch (Exception) { /* license may require the logo */ }
+            // Step 21: no Unity splash at all (it was an empty blue screen). The phone's own launch splash
+            // goes straight to the game's candy loader, then home.
+            try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { /* license may require the splash */ }
         }
 
         private static void ApplyBrandImports()

@@ -45,6 +45,8 @@ namespace ArrowEscape.UI
         public ToastView Toast { get; private set; }
         /// <summary>Menu background music (menus only, never over the board).</summary>
         public MenuMusicPlayer Music { get; private set; }
+        /// <summary>Step 21: the Coin Store (coin packs, Starter Pack, Remove Ads).</summary>
+        public CoinStoreView CoinStore { get; private set; }
         /// <summary>Journey road map: every level as a stop on one winding road.</summary>
         public JourneyView Journey { get; private set; }
         /// <summary>"No lives left" panel for the Journey.</summary>
@@ -132,6 +134,9 @@ namespace ArrowEscape.UI
             SettingsScreen.RemindersChanged = on => Notifications.SetEnabled(on, _ => { SettingsScreen.Refresh(); bootstrap.CheckSettingsSave(); });
             if (Application.isPlaying) Notifications.Reschedule();
             Shop=gameObject.AddComponent<ShopView>();Shop.Build(canvasObject.transform,Confirm,game);Shop.Closed+=OnShopClosed;
+            // Step 21: the coin pill's "+" opens the Coin Store (real-money coin packs).
+            CoinStore=gameObject.AddComponent<CoinStoreView>();CoinStore.Build(canvasObject.transform,game);CoinStore.Closed+=OnCoinStoreClosed;
+            CoinStore.DayKey=()=>TodayKey();CoinStore.Notify=(text,icon)=>Toast?.Show(text,icon);
             Profile = gameObject.AddComponent<ProfileView>(); Profile.Build(canvasObject.transform, CloseProfile, OpenAvatarShop);
             Loading = gameObject.AddComponent<LoadingOverlay>(); Loading.Build(canvasObject.transform);
             DailyPage = gameObject.AddComponent<DailyView>(); DailyPage.Build(canvasObject.transform, PlayDaily, CloseDailyPage);
@@ -172,13 +177,14 @@ namespace ArrowEscape.UI
         private void OnStateChanged(ScreenState oldState, ScreenState newState) => ApplyScreen(oldState, newState);
         private void ApplyScreen(ScreenState previous, ScreenState state)
         {
+            if(state!=ScreenState.MainMenu&&CoinStore.IsVisible)CoinStore.Root.gameObject.SetActive(false);
             if(state!=ScreenState.MainMenu&&Shop.IsVisible)Shop.Close();
             if (state != ScreenState.MainMenu && Profile.IsVisible) Profile.Hide();
             if (state != ScreenState.MainMenu && DailyPage.IsVisible) DailyPage.Hide();
             if (state != ScreenState.MainMenu && Rewards.IsVisible) Rewards.Hide();
             if (state != ScreenState.MainMenu && Journey.IsVisible) Journey.Hide();
             if (state != ScreenState.Playing && state != ScreenState.Paused && state != ScreenState.LevelComplete && state != ScreenState.Settings) { Daily.Fail.Hide(); Daily.Result.Hide(); }
-            MainMenu.Root.gameObject.SetActive(state == ScreenState.MainMenu&&!Shop.IsVisible&&!Profile.IsVisible&&!DailyPage.IsVisible&&!Rewards.IsVisible&&!Journey.IsVisible);
+            MainMenu.Root.gameObject.SetActive(state == ScreenState.MainMenu&&!CoinStore.IsVisible&&!Shop.IsVisible&&!Profile.IsVisible&&!DailyPage.IsVisible&&!Rewards.IsVisible&&!Journey.IsVisible);
             Levels.Root.gameObject.SetActive(state == ScreenState.LevelSelect);
             PauseScreen.Root.gameObject.SetActive(state == ScreenState.Paused);
             SettingsScreen.Root.gameObject.SetActive(state == ScreenState.Settings);
@@ -335,7 +341,7 @@ namespace ArrowEscape.UI
         private void BindInventory()
         {
             if(wallet!=null){wallet.CoinsChanged-=OnCoins;wallet.EquippedChanged-=OnThemeEquipped;}wallet=bootstrap.Inventory.Shop;wallet.CoinsChanged+=OnCoins;wallet.EquippedChanged+=OnThemeEquipped;
-            Shop.Bind(bootstrap.Inventory);OnCoins(wallet.Inventory.Coins);
+            Shop.Bind(bootstrap.Inventory);CoinStore.Bind(bootstrap.Inventory);OnCoins(wallet.Inventory.Coins);
         }
         private void OnThemeEquipped(ShopSlot slot,string id)
         {
@@ -350,7 +356,18 @@ namespace ArrowEscape.UI
         {
             bool grant=EconomyConfig.DeveloperGrantEnabled&&coinTaps.Tap(Clock());
             if(grant){GrantDeveloperCoins();return;}
-            if(!Shop.IsVisible)OpenShop();
+            OpenCoinStore();
+        }
+        /// <summary>Step 21: opens the Coin Store over the home page or the shop.</summary>
+        public void OpenCoinStore()
+        {
+            if(Machine.Current!=ScreenState.MainMenu||CoinStore.IsVisible)return;
+            MainMenu.Root.gameObject.SetActive(false);CoinStore.Show();
+        }
+        private void OnCoinStoreClosed()
+        {
+            if(Shop.IsVisible||Profile.IsVisible)return;
+            MainMenu.Root.gameObject.SetActive(Machine.Current==ScreenState.MainMenu);if(Machine.Current==ScreenState.MainMenu)RefreshMainMenu();
         }
         /// <summary>Adds the developer coin grant, saves it and shows a notice.</summary>
         public void GrantDeveloperCoins()
@@ -423,7 +440,7 @@ namespace ArrowEscape.UI
             ScreenState previous = Machine.Current;
             if (!Machine.StartPlaying()) ApplyScreen(Machine.Current, Machine.Current);
             // Step 19: a full-screen ad between games (every second clear, online only).
-            if (previous != ScreenState.Playing && previous != ScreenState.Paused && AdDisplay.Service != null && AdTimes.TakeInterstitial(IsOnline()))
+            if (previous != ScreenState.Playing && previous != ScreenState.Paused && AdDisplay.Service != null && AdTimes.TakeInterstitial(IsOnline() && !AdsRemoved))
                 AdDisplay.Service.TryShowInterstitial(null);
             // New level starts (menu, level select, next level, replay) get a 1-second loader; restarting from pause does not.
             bool newLevel = previous != ScreenState.Playing && previous != ScreenState.Paused;
@@ -459,6 +476,7 @@ namespace ArrowEscape.UI
             if (Rewards != null && Rewards.IsVisible) { if (!Rewards.IsSpinning) CloseRewards(); return true; }
             if (DailyPage != null && DailyPage.IsVisible) { CloseDailyPage(); return true; }
             if (Journey != null && Journey.IsVisible) { CloseJourney(); return true; }
+            if(CoinStore!=null&&CoinStore.IsVisible)return CoinStore.HandleBack();
             if(Shop!=null&&Shop.IsVisible)return Shop.HandleBack();
             if (Profile != null && Profile.IsVisible) { CloseProfile(); return true; }
 #if UNITY_ANDROID && !UNITY_EDITOR
@@ -474,11 +492,13 @@ namespace ArrowEscape.UI
             TickAds(Time.unscaledDeltaTime);
         }
         private bool topBannerOn, bottomBannerOn;
+        /// <summary>Step 21: Remove Ads was bought, so no banners or full-screen ads.</summary>
+        private bool AdsRemoved => bootstrap != null && bootstrap.Inventory != null && CoinStoreRules.AdsRemoved(bootstrap.Inventory.State);
         /// <summary>Drives the banners from <see cref="AdTimes"/>; a no-op when no ad module is installed.</summary>
         public void TickAds(float dt)
         {
             bool blocked = (Loading != null && Loading.IsVisible) || (Ads != null && Ads.IsShowing) || AdDisplay.FullScreenOpen;
-            AdTimes.Tick(dt, Machine.Current, IsOnline(), blocked);
+            AdTimes.Tick(dt, Machine.Current, IsOnline() && !AdsRemoved, blocked);
             var ads = AdDisplay.Service; if (ads == null) return;
             if (AdTimes.TopBanner != topBannerOn) { topBannerOn = AdTimes.TopBanner; ads.SetTopBanner(topBannerOn); }
             if (AdTimes.BottomBanner != bottomBannerOn) { bottomBannerOn = AdTimes.BottomBanner; ads.SetBottomBanner(bottomBannerOn); }
@@ -501,6 +521,7 @@ namespace ArrowEscape.UI
         {
             if(wallet!=null){wallet.CoinsChanged-=OnCoins;wallet.EquippedChanged-=OnThemeEquipped;}
             if(Shop!=null)Shop.Closed-=OnShopClosed;
+            if(CoinStore!=null)CoinStore.Closed-=OnCoinStoreClosed;
             Machine.StateChanged -= OnStateChanged;
             if (input != null) input.RemoveBlocker(screenBlocker);
             if (hud != null)

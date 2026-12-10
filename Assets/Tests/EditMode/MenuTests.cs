@@ -12,7 +12,7 @@ namespace ArrowEscape.Tests
             using(var scene=new EconomyTestScene(withUi:true))
             {
                 var menu=scene.Flow.MainMenu;Assert.That(menu.PlayButton.GetComponentInChildren<UnityEngine.UI.Text>().text,Is.EqualTo("PLAY"));Assert.That(menu.PlayLevelText.text,Is.EqualTo("LEVEL 1"));Assert.That(menu.StarsText.text,Is.EqualTo("0 / 9"));Assert.That(menu.CoinsText.text,Is.EqualTo("0"));
-                menu.CoinsButton.onClick.Invoke();Assert.That(scene.Flow.Shop.IsVisible,Is.True);scene.Flow.HandleBack();
+                menu.CoinsButton.onClick.Invoke();Assert.That(scene.Flow.CoinStore.IsVisible,Is.True,"Step 21: coin pill opens the Coin Store");Assert.That(menu.Root.gameObject.activeSelf,Is.False);scene.Flow.HandleBack();Assert.That(scene.Flow.CoinStore.IsVisible,Is.False);Assert.That(menu.Root.gameObject.activeSelf,Is.True);
                 menu.LevelsButton.onClick.Invoke();Assert.That(scene.Flow.Machine.Current,Is.EqualTo(ScreenState.LevelSelect));scene.Flow.HandleBack();
                 menu.SettingsButton.onClick.Invoke();Assert.That(scene.Flow.Machine.Current,Is.EqualTo(ScreenState.Settings));scene.Flow.HandleBack();
                 menu.PlayButton.onClick.Invoke();Assert.That(scene.Bootstrap.CurrentLevelIndex,Is.Zero);Assert.That(scene.Flow.Machine.Current,Is.EqualTo(ScreenState.Playing));
