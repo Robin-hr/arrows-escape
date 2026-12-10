@@ -18,8 +18,8 @@ namespace ArrowEscape.Tests
                 scene.Bootstrap.ShowLevel(1); Color second = Camera.main.backgroundColor;
                 Assert.That(second, Is.EqualTo(SkinBackdrop.For("classic", 1, true))); Assert.That(second, Is.Not.EqualTo(first));
                 scene.Bootstrap.Inventory.Shop.AddCoins(1000); scene.Bootstrap.Inventory.TryBuy("inferno_streak"); scene.Bootstrap.Inventory.TryEquip("inferno_streak");
-                Assert.That(scene.Board.IsLightBoard, Is.False, "glowing skins sit on deep colours");
-                Assert.That(Camera.main.backgroundColor, Is.EqualTo(SkinBackdrop.For("inferno_streak", 1, false)));
+                Assert.That(scene.Board.IsLightBoard, Is.True, "Step 20: white boards by day for every style");
+                Assert.That(Camera.main.backgroundColor, Is.EqualTo(SkinBackdrop.For("inferno_streak", 1, true)));
                 foreach (var backdrop in Object.FindObjectsByType<ThemeBackdrop>(FindObjectsSortMode.None)) Assert.That(backdrop.ParticleCount, Is.Zero, "no moving shapes behind the board");
                 Assert.That(scene.Board.HasDarkTheme, Is.False);
             }
@@ -64,7 +64,7 @@ namespace ArrowEscape.Tests
             }
             var cyber = ArrowSkinRegistry.Find("cyber_pulsar"); Assert.That(cyber.Recolor, Is.True); Assert.That(ArrowSkinRegistry.Find("plasma_bolt").Recolor, Is.False);
             var block = new MaterialPropertyBlock(); cyber.ApplyRecolor(block); Assert.That(block.GetFloat("_Recolor"), Is.EqualTo(1)); Assert.That(block.GetColor("_RecolorA"), Is.EqualTo(cyber.Primary));
-            Assert.That(ArrowSkinRegistry.All.Select(s => s.Id).Distinct().Count(), Is.EqualTo(19));
+            Assert.That(ArrowSkinRegistry.All.Select(s => s.Id).Distinct().Count(), Is.EqualTo(18));
         }
     }
 }

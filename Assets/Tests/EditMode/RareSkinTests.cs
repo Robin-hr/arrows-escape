@@ -24,6 +24,7 @@ namespace ArrowEscape.Tests
         /// <summary>Flavor audio is exactly once beneath the unchanged first scale step.</summary>
         [TestCaseSource(nameof(ids))]public void SoundAndInstantMove(string id)
         {
+            if(ShopCatalog.Find(id)==null)Assert.Ignore(id+" left the shop in Step 20 (it can no longer be bought)");
             using(var scene=new EconomyTestScene())
             {
                 var sounds=new RecordingSoundPlayer();var audio=scene.Game.gameObject.AddComponent<AudioDirector>();audio.Initialize(scene.Game,scene.Bootstrap.Settings.Model,sounds);scene.Bootstrap.Inventory.Shop.AddCoins(1000);scene.Bootstrap.Inventory.TryBuy(id);scene.Bootstrap.Inventory.TryEquip(id);

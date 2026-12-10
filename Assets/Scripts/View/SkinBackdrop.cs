@@ -32,9 +32,9 @@ namespace ArrowEscape.View
         /// <summary>True when the skin's arrows are dark (they need a light board by day).</summary>
         public static bool HasDarkArrows(string id) { if (string.IsNullOrEmpty(id)) return true; foreach (var s in DarkArrowSkins) if (s == id) return true; return ArrowSkinRegistry.Find(id) == null; }
         /// <summary>Light or dark board for this skin and night setting.</summary>
-        public static bool LightBoard(string id, bool night) => !night && HasDarkArrows(id);
+        public static bool LightBoard(string id, bool night) => !night;   // Step 19: white boards by day for every arrow (players found them clearest)
         /// <summary>True when night mode changes this skin's board (only light-board styles have a night board).</summary>
-        public static bool NightChangesBoard(string id) => HasDarkArrows(id);
+        public static bool NightChangesBoard(string id) => true;
 
         /// <summary>The play-area colour for a skin, level key and board brightness.</summary>
         public static Color For(string id, int key, bool lightBoard)
@@ -55,6 +55,7 @@ namespace ArrowEscape.View
         {
             var skin = ArrowSkinRegistry.Find(id);
             if (skin == null) return lightBoard ? ViewTheme.ArrowColor : NightInk;
+            if (lightBoard) return skin.DeepPrimary;   // Step 20: white boards draw every skin in its deepened colour
             bool primaryBrighter = Luminance(skin.Primary) >= Luminance(skin.Secondary);
             return lightBoard == primaryBrighter ? skin.Secondary : skin.Primary;
         }

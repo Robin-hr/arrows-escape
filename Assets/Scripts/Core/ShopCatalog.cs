@@ -15,7 +15,6 @@ namespace ArrowEscape.Core
             new ShopItem("obsidian_shard","Obsidian Shard","A sleek, glossy black arrow made of volcanic glass.",ShopSlot.Arrow,"Rare & Premium",300,"#14151A","#6E7BFF",true),
             new ShopItem("chromium_spike","Chromium Spike","A reflective, color-changing metallic arrow.",ShopSlot.Arrow,"Rare & Premium",300,"#C9D1D9","#FF7AE6",true),
             new ShopItem("celestial_quill","Celestial Quill","Made from glowing stardust and golden feathers.",ShopSlot.Arrow,"Rare & Premium",300,"#FFD86B","#FFF6D5",true),
-            new ShopItem("emerald_viper","Emerald Viper","A vibrant green jade arrow with a serpentine tip.",ShopSlot.Arrow,"Rare & Premium",300,"#18C37E","#0B6E4F",true),
             new ShopItem("crimson_relic","Crimson Relic","A ruby-encrusted arrow that glows with a deep red light.",ShopSlot.Arrow,"Rare & Premium",300,"#C8102E","#FF6B7A",true),
             new ShopItem("cyber_pulsar","Cyber Pulsar","A high-tech arrow with moving digital grid lines.",ShopSlot.Arrow,"Tactical & Sci-Fi",400,"#00FF9C","#0A2A1F",true),
             new ShopItem("sonic_boom","Sonic Boom","A wide-tipped arrow surrounded by a visible wind vortex.",ShopSlot.Arrow,"Tactical & Sci-Fi",400,"#E8F4FF","#7FB8FF",true),

@@ -18,7 +18,7 @@ namespace ArrowEscape.UI
         private UnityEngine.UI.AspectRatioFitter previewAspect;
         private AvatarBadge badge;
         /// <summary>Whether the selected item is an avatar or frame shown as static portrait art.</summary>
-        public bool HasStaticPreview=>badge!=null&&badge.gameObject.activeSelf||Item!=null&&Item.Slot==ShopSlot.Sound;
+        public bool HasStaticPreview=>badge!=null&&badge.gameObject.activeSelf||Item!=null&&(Item.Slot==ShopSlot.Sound||ShopCard.DesignCard(Item.Id)!=null);
         /// <summary>Plays the tap sound's sample melody (sound items only).</summary>
         public UnityEngine.UI.Button SampleButton { get; private set; }
         /// <summary>Whether the selected item uses the live skin board.</summary>
@@ -66,7 +66,10 @@ namespace ArrowEscape.UI
         /// <summary>Shows catalog text; preview rendering remains lazy.</summary>
         public void Show(ShopItem item,InventoryService service)
         {Item=item;inventory=service;nameText.text=item.Name;category.text=item.Category;description.text=item.Description;signature.text=ArrowSkinRegistry.Find(item.Id)?.Signature??"";Preview.texture=null;bool implemented=ArrowSkinRegistry.Find(item.Id)!=null;previewAspect.aspectRatio=implemented?640f/360:1;flyButton.gameObject.SetActive(implemented);darkButton.gameObject.SetActive(implemented);previewNote.gameObject.SetActive(!implemented);
+            var design=ShopCard.DesignCard(item.Id);
+            if(design!=null){implemented=false;flyButton.gameObject.SetActive(false);darkButton.gameObject.SetActive(false);previewNote.gameObject.SetActive(false);previewAspect.aspectRatio=640f/360;}
             live.gameObject.SetActive(implemented);if(implemented){if(ArrowSkinRegistry.Find(item.Id)?.PrefersDarkBoard==true)live.SetDark(true);live.Show(item.Id);Preview.texture=live.Texture;}
+            if(design!=null)Preview.texture=design;
             bool themed=ThemeDesign.Index(item.Id)>=0;themePreview.gameObject.SetActive(themed);if(themed){themePreview.Show(item.Id);themePreview.ShowSample(service.State.EquippedArrowId);Preview.texture=themePreview.Texture;previewAspect.aspectRatio=640f/360;previewNote.gameObject.SetActive(false);}
             category.color=UiStyle.Category(item.Category);
             bool portrait=item.Slot==ShopSlot.Avatar||item.Slot==ShopSlot.Frame;badge.gameObject.SetActive(portrait);Preview.enabled=!portrait;

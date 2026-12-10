@@ -27,8 +27,8 @@ namespace ArrowEscape.Tests
                 scene.Board.SetVisible(false);
                 scene.Bootstrap.Inventory.Shop.AddCoins(2000); scene.Bootstrap.Inventory.TryBuy("inferno_streak"); scene.Bootstrap.Inventory.TryEquip("inferno_streak");
                 scene.Board.SetVisible(true); dots.Refresh(false);
-                Assert.That(scene.Board.IsLightBoard, Is.False);
-                Assert.That(dots.Card.color, Is.EqualTo(PaperDots.CardColor(scene.Board.Backdrop, false)));
+                Assert.That(scene.Board.IsLightBoard, Is.True, "Step 20: white boards by day");
+                Assert.That(dots.Card.color, Is.EqualTo(PaperDots.CardColor(scene.Board.Backdrop, true)));
             }
         }
 

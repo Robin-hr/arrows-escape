@@ -30,7 +30,7 @@ namespace ArrowEscape.Tests
         {
             using(var audio=new ProceduralAudio())
             {
-                var first=audio.GetClip(SoundPlanner.ForSlide());Assert.That(first.samples,Is.EqualTo(7056));Assert.That(audio.GetClip(SoundPlanner.ForSlideUndo()),Is.SameAs(first));
+                var first=audio.GetClip(SoundPlanner.ForSlide());Assert.That(first.samples,Is.EqualTo(ArrowEscape.View.DesignedSounds.Samples("slide")?.Length??7056));Assert.That(audio.GetClip(SoundPlanner.ForSlideUndo()),Is.SameAs(first));
                 UnityEngine.Object.DestroyImmediate(first);Assert.That(audio.GetClip(SoundPlanner.ForSlide()),Is.Not.SameAs(first));
             }
         }

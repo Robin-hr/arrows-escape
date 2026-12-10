@@ -11,11 +11,11 @@ namespace ArrowEscape.Tests
         /// <summary>Isolated Step 14B state or regression check; never accesses player saves.</summary>
         [Test] public void CountsAndUniquePermanentIds()
         {
-            Assert.That(ShopCatalog.Items.Count,Is.EqualTo(66));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Arrow),Is.EqualTo(20));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Theme),Is.EqualTo(1),"Step 16: only the hidden default Paper remains");Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Avatar),Is.EqualTo(22));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Frame),Is.EqualTo(10));Assert.That(ShopCatalog.Items.Select(i=>i.Id).Distinct().Count(),Is.EqualTo(66));
+            Assert.That(ShopCatalog.Items.Count,Is.EqualTo(65));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Arrow),Is.EqualTo(19));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Theme),Is.EqualTo(1),"Step 16: only the hidden default Paper remains");Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Avatar),Is.EqualTo(22));Assert.That(ShopCatalog.Items.Count(i=>i.Slot==ShopSlot.Frame),Is.EqualTo(10));Assert.That(ShopCatalog.Items.Select(i=>i.Id).Distinct().Count(),Is.EqualTo(65));
             foreach(var item in ShopCatalog.Items){Assert.That(Regex.IsMatch(item.Id,"^[a-z][a-z_]*$"),Is.True);Assert.That(ColorUtility.TryParseHtmlString(item.PrimaryColor,out _),Is.True);Assert.That(ColorUtility.TryParseHtmlString(item.SecondaryColor,out _),Is.True);}
         }
         /// <summary>Isolated Step 14B state or regression check; never accesses player saves.</summary>
-        [TestCase("Elemental & Magic",4,150)] [TestCase("Rare & Premium",5,300)] [TestCase("Tactical & Sci-Fi",4,400)] [TestCase("Organic & Strange",3,450)] [TestCase("Legendary",3,1000)]
+        [TestCase("Elemental & Magic",4,150)] [TestCase("Rare & Premium",4,300)] [TestCase("Tactical & Sci-Fi",4,400)] [TestCase("Organic & Strange",3,450)] [TestCase("Legendary",3,1000)]
         /// <summary>Isolated Step 14B state or regression check; never accesses player saves.</summary>
         public void ArrowCategory(string category,int count,int price){var items=ShopCatalog.Items.Where(i=>i.Category==category).ToArray();Assert.That(items.Length,Is.EqualTo(count));foreach(var item in items){Assert.That(item.Price,Is.EqualTo(price));Assert.That(item.IsAvailable,Is.True);}}
         /// <summary>Isolated Step 14B state or regression check; never accesses player saves.</summary>

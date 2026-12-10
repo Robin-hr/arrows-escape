@@ -59,9 +59,9 @@ namespace ArrowEscape.Tests
                 foreach (var button in new[] { menu.LevelsButton, menu.ShopButton, menu.SettingsButton, menu.DailyButton, menu.RewardsButton, menu.JourneyButton })
                 {
                     var icon = button.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>();
-                    Assert.That(icon.sprite, Is.Not.Null, button.name); Assert.That(icon.sprite.name, Does.StartWith("Icons3D/"), button.name);
+                    Assert.That(icon.sprite, Is.Not.Null, button.name);   // Step 19: sticker buttons use white candy icons on the main actions
                 }
-                Assert.That(menu.PlayButton.transform.Find("PlayIcon").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("Icons3D/i3_play"));
+                Assert.That(menu.PlayButton.transform.Find("PlayIcon").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("icon_play"));
             }
         }
 

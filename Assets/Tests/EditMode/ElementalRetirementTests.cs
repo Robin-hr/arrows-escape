@@ -13,7 +13,7 @@ namespace ArrowEscape.Tests
         {
             Assert.That(ShopCatalog.Find("thunderbolt_dart"),Is.Null);Assert.That(ArrowEscape.View.ArrowSkinRegistry.Find("thunderbolt_dart"),Is.Null);
             Assert.That(ShopCatalog.RetiredItemIds,Does.Contain("thunderbolt_dart"));
-            Assert.That(ShopCatalog.Items.Count(x=>x.Slot==ShopSlot.Arrow),Is.EqualTo(20));
+            Assert.That(ShopCatalog.Items.Count(x=>x.Slot==ShopSlot.Arrow),Is.EqualTo(19));
             Assert.That(ShopCatalog.Items.Where(x=>x.Category=="Elemental & Magic").Select(x=>x.Id),Is.EqualTo(new[]{"frostbite","inferno_streak","plasma_bolt","void_whisper"}));
         }
         /// <summary>All other ownership, reward and receipt data survives both migration and reload.</summary>

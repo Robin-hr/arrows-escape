@@ -61,11 +61,11 @@ namespace ArrowEscape.Tests
             s.Tick(1, ScreenState.MainMenu, false, false); Assert.That(s.BottomBanner, Is.False, "offline hides it");
 
             var f = new AdScheduler();
-            f.LevelCleared(); Assert.That(f.TakeInterstitial(true), Is.False, "one game is not enough");
+            Assert.That(f.TakeInterstitial(true), Is.False, "no ad before the first game");
             f.LevelCleared(); Assert.That(f.TakeInterstitial(false), Is.False, "offline: none");
-            Assert.That(f.TakeInterstitial(true), Is.True, "between games");
-            f.LevelCleared(); f.LevelCleared(); Assert.That(f.TakeInterstitial(true), Is.False, "at most once a minute");
-            f.Tick(AdScheduler.InterstitialCooldown, ScreenState.Playing, true, false); Assert.That(f.TakeInterstitial(true), Is.True);
+            Assert.That(f.TakeInterstitial(true), Is.True, "one ad after every game");
+            Assert.That(f.TakeInterstitial(true), Is.False, "only one per game");
+            f.LevelCleared(); Assert.That(f.TakeInterstitial(true), Is.True, "and again after the next game");
         }
 
         [Test] public void FlowDrivesBannersAndTheBetweenGamesAd()
@@ -76,10 +76,11 @@ namespace ArrowEscape.Tests
                 flow.TickAds(1); Assert.That(ads.Top, Is.False);
                 scene.Bootstrap.ShowLevel(0); flow.Loading.HideImmediate(); flow.TickAds(.1f);
                 Assert.That(ads.Top, Is.True, "top banner while playing");
+                Assert.That(ads.Interstitials, Is.Zero, "no ad before the first game");
                 scene.Clear(); scene.Bootstrap.ShowLevel(1); flow.Loading.HideImmediate();
-                Assert.That(ads.Interstitials, Is.Zero);
+                Assert.That(ads.Interstitials, Is.EqualTo(1), "one ad after every game");
                 scene.Clear(); scene.Bootstrap.ShowLevel(2); flow.Loading.HideImmediate();
-                Assert.That(ads.Interstitials, Is.EqualTo(1), "a full-screen ad after two games");
+                Assert.That(ads.Interstitials, Is.EqualTo(2));
                 flow.IsOnline = () => false; flow.TickAds(.1f); Assert.That(ads.Top, Is.False, "offline: banner goes away");
             }
         }

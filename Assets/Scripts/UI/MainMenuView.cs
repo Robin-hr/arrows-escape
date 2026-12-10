@@ -112,38 +112,40 @@ namespace ArrowEscape.UI
             if (logoImage.texture == null) { logoImage.color = new Color(1, 1, 1, 0); BrandArt.Text("TitleText", logo, "ARROWS ESCAPE", 72, new Vector2(900, 120), Vector2.zero, BrandArt.Cyan); }
 
             playGlow = BrandArt.Image("PlayGlow", column, "ui_button_primary", new Vector2(PlaySize.x + 60, PlaySize.y + 28), new Vector2(0, PlayY + 2), PrimaryBorder);
-            playGlow.color = new Color(0.31f, 0.85f, 1f, 0.35f);
+            playGlow.color = new Color(0.31f, 0.85f, 1f, 0.35f); playGlow.gameObject.SetActive(false);   // sticker buttons have no glow (Step 19)
             NeonKit.Isolate(playGlow.gameObject); NeonKit.Isolate(logo.gameObject);
-            PlayButton = NeonButton("Play", column, "ui_button_primary", PrimaryBorder, PlaySize, new Vector2(0, PlayY));
-            // The art's lit face sits 11.5 units above the sprite centre (its drop edge is at the bottom); content is centred on the face.
-            BrandArt.Image("PlayIcon", PlayButton.transform, "Icons3D/i3_play", new Vector2(124, 124), new Vector2(-240, 10));
-            BrandArt.Text("Label", PlayButton.transform, "PLAY", 72, new Vector2(440, 90), new Vector2(50, 32), Color.white);
-            PlayLevelText = BrandArt.Text("LevelLabel", PlayButton.transform, "LEVEL 1", 30, new Vector2(440, 44), new Vector2(50, -26), new Color32(230, 247, 255, 255));
+            // Step 19 (user pick 1C): flat sticker buttons with thick ink outlines and a playful tilt, like the review board.
+            PlayButton = GlassButton("Play", column, GlassKit.Kind.Tile, StickerPink, PlaySize, new Vector2(0, PlayY));
+            BrandArt.Image("PlayIcon", PlayButton.transform, "icon_play", new Vector2(120, 120), new Vector2(-230, 12));
+            Sticker(BrandArt.Text("Label", PlayButton.transform, "PLAY", 84, new Vector2(440, 100), new Vector2(40, 34), Color.white));
+            PlayLevelText = Sticker(BrandArt.Text("LevelLabel", PlayButton.transform, "LEVEL 1", 32, new Vector2(440, 44), new Vector2(40, -30), Color.white));
+            Tilt(PlayButton, -2f);
 
-            DailyButton = GlassButton("Daily", column, GlassKit.Kind.Tile, GlassKit.Teal, new Vector2(430, 140), new Vector2(-222, 95));
+            DailyButton = GlassButton("Daily", column, GlassKit.Kind.Tile, StickerSky, new Vector2(430, 140), new Vector2(-222, 95)); Tilt(DailyButton, 1.5f);
             BrandArt.Image("Icon", DailyButton.transform, "Icons3D/i3_daily", new Vector2(96, 96), new Vector2(-150, 8));
             BrandArt.Text("Label", DailyButton.transform, "DAILY", 32, new Vector2(170, 44), new Vector2(-30, 22), Color.white);
             BrandArt.Text("Sub", DailyButton.transform, "PUZZLE", 20, new Vector2(170, 30), new Vector2(-30, -16), SubText);
             dailyFire = BrandArt.Image("Fire", DailyButton.transform, "Daily/icon_fire_dim", new Vector2(64, 64), new Vector2(110, 10));
             StreakText = BrandArt.Text("Streak", DailyButton.transform, "0", 30, new Vector2(80, 44), new Vector2(165, 6), Color.white);
             dailyCheck = BrandArt.Image("Solved", DailyButton.transform, "icon_check", new Vector2(56, 56), new Vector2(190, 48)); dailyCheck.gameObject.SetActive(false);
-            RewardsButton = GlassButton("Rewards", column, GlassKit.Kind.Tile, GlassKit.Blue, new Vector2(430, 140), new Vector2(222, 95));
+            RewardsButton = GlassButton("Rewards", column, GlassKit.Kind.Tile, StickerViolet, new Vector2(430, 140), new Vector2(222, 95)); Tilt(RewardsButton, -1.5f);
             BrandArt.Image("Icon", RewardsButton.transform, "Icons3D/i3_gift", new Vector2(96, 96), new Vector2(-150, 8));
             BrandArt.Text("Label", RewardsButton.transform, "DAILY", 32, new Vector2(200, 44), new Vector2(10, 22), Color.white);
             BrandArt.Text("Sub", RewardsButton.transform, "REWARDS", 20, new Vector2(200, 30), new Vector2(10, -16), SubText);
             RewardDot = BrandArt.Image("Dot", RewardsButton.transform, "ui_pill", new Vector2(40, 40), new Vector2(190, 48), PillBorder);
             RewardDot.color = new Color32(255, 70, 110, 255); RewardDot.gameObject.SetActive(false);
             // JOURNEY matches PLAY exactly in size (Step 14L).
-            JourneyButton = GlassButton("Journey", column, GlassKit.Kind.Tile, GlassKit.Green, PlaySize, new Vector2(0, JourneyY));
-            BrandArt.Image("Icon", JourneyButton.transform, "Icons3D/i3_journey", new Vector2(124, 124), new Vector2(-240, 8));
-            BrandArt.Text("Label", JourneyButton.transform, "JOURNEY", 64, new Vector2(440, 90), new Vector2(30, 30), Color.white);
+            JourneyButton = GlassButton("Journey", column, GlassKit.Kind.Tile, StickerMint, PlaySize, new Vector2(0, JourneyY));
+            BrandArt.Image("Icon", JourneyButton.transform, "icon_journey", new Vector2(116, 116), new Vector2(-235, 10));
+            Sticker(BrandArt.Text("Label", JourneyButton.transform, "JOURNEY", 70, new Vector2(460, 90), new Vector2(30, 32), Color.white));
+            Tilt(JourneyButton, 1f);
             BrandArt.Image("LivesIcon", JourneyButton.transform, "Daily/icon_heart", new Vector2(46, 46), new Vector2(-10, -28));
             JourneyLivesText = BrandArt.Text("Lives", JourneyButton.transform, "5", 30, new Vector2(240, 44), new Vector2(98, -28), Color.white);
             JourneyLivesText.alignment = TextAnchor.MiddleLeft;
             // Offline game: no world ranking, so three tiles share the row (Step 19).
-            LevelsButton = Tile("Levels", "LEVELS", "Icons3D/i3_levels", column, -250, GlassKit.Cyan);
-            ShopButton = Tile("Shop", "SHOP", "Icons3D/i3_shop", column, 0, GlassKit.Pink);
-            SettingsButton = Tile("Settings", "SETTINGS", "Icons3D/i3_settings", column, 250, GlassKit.Violet);
+            LevelsButton = Tile("Levels", "LEVELS", "icon_levels", column, -250, StickerViolet); Tilt(LevelsButton, -2f);
+            ShopButton = Tile("Shop", "SHOP", "icon_shop", column, 0, StickerHoney); Tilt(ShopButton, 2f);
+            SettingsButton = Tile("Settings", "SETTINGS", "icon_settings", column, 250, StickerOrange); Tilt(SettingsButton, -1f);
 
             CompletedText = UiFactory.Text("Completed", column, "", UiStyle.Caption, new Vector2(700, 64), new Vector2(0, -690)); CompletedText.gameObject.SetActive(false);
             ContinueText = UiFactory.Text("ContinueLevel", column, "", UiStyle.Caption, new Vector2(500, 48), Vector2.zero); ContinueText.gameObject.SetActive(false);
@@ -183,6 +185,18 @@ namespace ArrowEscape.UI
             return header;
         }
 
+        /// <summary>Sticker colours (review board option 1C).</summary>
+        public static readonly Color StickerPink = new Color32(255, 79, 163, 255), StickerMint = new Color32(24, 195, 126, 255), StickerViolet = new Color32(108, 92, 231, 255),
+            StickerHoney = new Color32(255, 184, 0, 255), StickerSky = new Color32(64, 180, 245, 255), StickerOrange = new Color32(255, 128, 50, 255);
+        private static UnityEngine.UI.Text Sticker(UnityEngine.UI.Text text)
+        {
+            var outline = text.GetComponent<UnityEngine.UI.Outline>(); if (outline == null) outline = text.gameObject.AddComponent<UnityEngine.UI.Outline>();
+            outline.effectColor = BrandArt.Ink; outline.effectDistance = new Vector2(4, -4);
+            var shadow = text.gameObject.AddComponent<UnityEngine.UI.Shadow>(); shadow.effectColor = BrandArt.Ink; shadow.effectDistance = new Vector2(3, -6);
+            return text;
+        }
+        private static void Tilt(UnityEngine.UI.Button button, float degrees) => button.transform.localEulerAngles = new Vector3(0, 0, degrees);
+
         private static UnityEngine.UI.Button NeonButton(string name, Transform parent, string art, Vector4 border, Vector2 size, Vector2 position)
         {
             var image = BrandArt.Image(name, parent, art, size, position, border);
@@ -218,8 +232,8 @@ namespace ArrowEscape.UI
             // Centred on the tile's lit face so icon and label stay inside the frame (scaled from the 250 design).
             const float k = TileSize / 250f;
             BrandArt.Image("Icon", button.transform, icon, new Vector2(128, 128) * k, new Vector2(0, 32 * k));
-            var text = BrandArt.Text("Label", button.transform, label, 24, new Vector2(196, 40), new Vector2(0, -46 * k), Color.white);
-            text.resizeTextForBestFit = true; text.resizeTextMinSize = 16; text.resizeTextMaxSize = 24;
+            var text = Sticker(BrandArt.Text("Label", button.transform, label, 30, new Vector2(200, 46), new Vector2(0, -50 * k), Color.white));
+            text.resizeTextForBestFit = true; text.resizeTextMinSize = 18; text.resizeTextMaxSize = 30;
             return button;
         }
 

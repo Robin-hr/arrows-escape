@@ -32,7 +32,24 @@ namespace ArrowEscape.View
         /// <summary>Step 16: this skin shares another recipe's shader and is drawn in its own colours.</summary>
         public bool Recolor=>signature!=null;
         /// <summary>Step 16: writes the recolour uniforms for this skin into a property block.</summary>
-        public void ApplyRecolor(MaterialPropertyBlock block){if(block==null)return;block.SetFloat("_Recolor",Recolor?1:0);block.SetColor("_RecolorA",Primary);block.SetColor("_RecolorB",Secondary);}
+        public void ApplyRecolor(MaterialPropertyBlock block)=>ApplyRecolor(block,false);
+        /// <summary>Step 20: on the white day board every skin is drawn in its deepened colours so it stands out.</summary>
+        public void ApplyRecolor(MaterialPropertyBlock block,bool lightBoard){if(block==null)return;block.SetFloat("_Recolor",Recolor||lightBoard?1:0);block.SetColor("_RecolorA",lightBoard?DeepPrimary:Primary);block.SetColor("_RecolorB",lightBoard?DeepSecondary:Secondary);}
+        /// <summary>Body colour for white boards: same hue, dark enough for 4.5:1 contrast.</summary>
+        public Color DeepPrimary=>Deepen(Primary,Secondary,5.2f);
+        /// <summary>Accent colour for white boards: same hue, at least 2:1 contrast.</summary>
+        public Color DeepSecondary=>Deepen(Secondary,Primary,2f);
+        // Grey styles borrow their accent's hue, golds darken into amber (never olive), then the colour is darkened until it
+        // reaches the target contrast against the white day board.
+        private static Color Deepen(Color c,Color accent,float target)
+        {
+            Color board=new Color(.95f,.95f,.96f);Color.RGBToHSV(c,out float h,out float s,out float v);Color.RGBToHSV(accent,out float ah,out float asat,out _);
+            if(s<.22f&&asat>.3f){h=ah;s=Mathf.Max(asat,.5f);}
+            float deg=h*360;if(deg>38&&deg<75)deg-=(deg-30)*.55f;h=deg/360;
+            Color start=Color.HSVToRGB(h,s>.15f?Mathf.Max(s,.6f):s,v),dark=Color.HSVToRGB(h,s>.15f?Mathf.Max(s,.78f):s,.24f);c=start;
+            for(int i=1;i<=60&&SkinBackdrop.Contrast(c,board)<target;i++)c=Color.Lerp(start,dark,i/60f);
+            c.a=1;return c;
+        }
         /// <summary>Constructs a recipe with no mutable runtime state.</summary>
         public ArrowSkin(string id,int index,string primary,string secondary,float period,float trail,string signature=null)
         {this.signature=signature;Id=id;Index=index;ColorUtility.TryParseHtmlString(primary,out Color a);ColorUtility.TryParseHtmlString(secondary,out Color b);Primary=a;Secondary=b;Period=period;TrailSeconds=trail;}

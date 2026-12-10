@@ -34,6 +34,9 @@ namespace ArrowEscape.UI
             if (!Application.isPlaying || rendering != null || clip != null) return;
             source = gameObject.AddComponent<AudioSource>();
             source.playOnAwake = false; source.loop = true; source.spatialBlend = 0; source.volume = 0; source.priority = 64; source.bypassEffects = true;
+            // Step 19: the composed candy-pop loop ships as an asset; the procedural tune is only a fallback.
+            designed = Resources.Load<AudioClip>("Audio/music_menu");
+            if (designed != null) { clip = designed; source.clip = clip; return; }
             rendering = Task.Run(() => MenuMusic.Render(SoundDesign.SampleRate));
         }
 
@@ -64,6 +67,7 @@ namespace ArrowEscape.UI
 
         private void Update() { if (Application.isPlaying) Tick(Time.unscaledDeltaTime); }
         private void OnApplicationPause(bool paused) { if (paused && source != null) source.Pause(); }
-        private void OnDestroy() { if (clip != null) Destroy(clip); }
+        private void OnDestroy() { if (clip != null && clip != designed) Destroy(clip); }
+        private AudioClip designed;
     }
 }

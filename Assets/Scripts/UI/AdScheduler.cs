@@ -4,7 +4,7 @@ namespace ArrowEscape.UI
 {
     /// <summary>
     /// When ads may appear (Step 19). Ads run only while the device is online:
-    /// a top banner during levels, a full-screen ad between games (every second cleared level, at most once a minute)
+    /// a top banner during levels, a full-screen ad between games (after every cleared level: one ad per game, user rule)
     /// and a bottom banner on the menus now and then (shown for 40 s, then resting for 80 s).
     /// Pure timing logic so it is unit tested without any ad network.
     /// </summary>
@@ -17,9 +17,9 @@ namespace ArrowEscape.UI
         /// <summary>Seconds between bottom banners.</summary>
         public const float MenuRestSeconds = 80f;
         /// <summary>Cleared levels between full-screen ads.</summary>
-        public const int ClearsPerInterstitial = 2;
+        public const int ClearsPerInterstitial = 1;
         /// <summary>Minimum seconds between full-screen ads.</summary>
-        public const float InterstitialCooldown = 60f;
+        public const float InterstitialCooldown = 0f;
 
         private float menuClock = -MenuFirstDelay;
         private float sinceInterstitial = InterstitialCooldown;

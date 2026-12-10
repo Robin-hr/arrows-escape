@@ -177,7 +177,7 @@ namespace ArrowEscape.UI
         }
         private void PrepareInfernoCard()
         {
-            for(int i=0;i<cards.Count;i++)if(ArrowSkinRegistry.Find(cards[i].Item.Id)?.IsProcedural==true)
+            for(int i=0;i<cards.Count;i++)if(!cards[i].HasDesignCard&&ArrowSkinRegistry.Find(cards[i].Item.Id)?.IsProcedural==true)
             {
                 int n=PreviewSlot(cards[i].Item.Id);
                 var infernoCard=elementalCards[n];if(infernoCard==null){var go=new GameObject("Procedural Inferno card");go.transform.SetParent(transform,false);infernoCard=go.AddComponent<LiveSkinPreview>();infernoCard.Initialize(null,new Vector2(22000+n*1000,22000));infernoCard.AutoReplay=false;infernoCard.SetDark(true);infernoCard.ShowStraight(cards[i].Item.Id);infernoCard.SetResolution(400,225);infernoCard.HalfRate=true;elementalCards[n]=infernoCard;}
@@ -206,7 +206,7 @@ namespace ArrowEscape.UI
             for(int n=0;n<elementalCards.Length;n++)if(elementalCards[n]!=null){DestroyImmediate(elementalCards[n].gameObject);elementalCards[n]=null;}
             for(int n=0;n<themeCards.Length;n++)if(themeCards[n]!=null){DestroyImmediate(themeCards[n].gameObject);themeCards[n]=null;}
             Detail.Hide();Root.gameObject.SetActive(false);renderer?.Dispose();renderer=null;
-            for(int i=0;i<cards.Count;i++)if(!cards[i].IsStaticArt)cards[i].Preview.texture=null;Closed?.Invoke();
+            for(int i=0;i<cards.Count;i++)if(!cards[i].IsStaticArt&&!cards[i].HasDesignCard)cards[i].Preview.texture=null;Closed?.Invoke();
         }
         private void UpdateLayout()
         {
@@ -224,6 +224,7 @@ namespace ArrowEscape.UI
                 if(cards[i].IsStaticArt)continue;
                 cards[i].Rect.GetWorldCorners(corners);
                 int themeIndex=ThemeDesign.Index(cards[i].Item.Id);if(themeIndex>=0){bool shown=corners[2].y>=viewportCorners[0].y&&corners[0].y<=viewportCorners[2].y;themeCards[themeIndex].gameObject.SetActive(shown);continue;}
+                if(cards[i].HasDesignCard)continue;
                 if(ArrowSkinRegistry.Find(cards[i].Item.Id)?.IsProcedural==true)
                 {
                     var infernoCard=elementalCards[PreviewSlot(cards[i].Item.Id)];
@@ -234,7 +235,7 @@ namespace ArrowEscape.UI
             }
             if(Detail.IsVisible&&!Detail.HasStaticPreview&&ArrowSkinRegistry.Find(Detail.Item.Id)==null)renderer.Request(Detail.Item.Id);
             renderer.Tick();
-            for(int i=0;i<cards.Count;i++){if(cards[i].IsStaticArt||ArrowSkinRegistry.Find(cards[i].Item.Id)?.IsProcedural==true||ThemeDesign.Index(cards[i].Item.Id)>=0)continue;var art=skinResources?.Find(cards[i].Item.Id);var texture=ArrowSkinRegistry.Find(cards[i].Item.Id)!=null&&art?.Full!=null?art.Full.texture:renderer.GetCached(cards[i].Item.Id);if(cards[i].Preview.texture!=texture)cards[i].Preview.texture=texture;}
+            for(int i=0;i<cards.Count;i++){if(cards[i].IsStaticArt||cards[i].HasDesignCard||ArrowSkinRegistry.Find(cards[i].Item.Id)?.IsProcedural==true||ThemeDesign.Index(cards[i].Item.Id)>=0)continue;var art=skinResources?.Find(cards[i].Item.Id);var texture=ArrowSkinRegistry.Find(cards[i].Item.Id)!=null&&art?.Full!=null?art.Full.texture:renderer.GetCached(cards[i].Item.Id);if(cards[i].Preview.texture!=texture)cards[i].Preview.texture=texture;}
             if(Detail.IsVisible&&!Detail.HasLivePreview&&!Detail.HasStaticPreview)Detail.Preview.texture=renderer.GetCached(Detail.Item.Id);
         }
         private void Update(){if(Application.isPlaying)Tick(Time.unscaledDeltaTime);}

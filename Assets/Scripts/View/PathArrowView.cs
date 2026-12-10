@@ -16,7 +16,13 @@ namespace ArrowEscape.View
         /// <summary>Notifies dependent visual layers after the moving ribbon has updated.</summary>
         public event System.Action GeometryChanged;
         /// <summary>Hides only the classic presentation while a skin is attached.</summary>
-        public void SetClassicVisible(bool visible){classicVisible=visible;if(renderer!=null)renderer.enabled=visible;if(headArt!=null)headArt.enabled=visible&&headSprite!=null;}
+        public void SetClassicVisible(bool visible){classicVisible=visible;if(renderer!=null)renderer.enabled=visible;if(headArt!=null)headArt.enabled=visible&&headSprite!=null;if(tailArt!=null)tailArt.enabled=visible;}
+        private SpriteRenderer tailArt;private bool headHidden;
+        /// <summary>Step 20: a skin draws its own triangle head over the classic ribbon on white boards.</summary>
+        public void SetClassicHeadHidden(bool hidden){headHidden=hidden;if(headArt!=null)headArt.enabled=classicVisible&&!headHidden&&headSprite!=null;}
+        /// <summary>Step 19: the square box that finishes the classic arrow's tail.</summary>
+        public SpriteRenderer TailArt=>tailArt;
+        private bool dense;int arrowId;
         private bool classicVisible=true;
         private SpriteRenderer headArt;
         private static Texture2D bodyTexture;
@@ -66,6 +72,9 @@ namespace ArrowEscape.View
                 var headObject=new GameObject("Arrow head art");headObject.transform.SetParent(transform,false);
                 headArt=headObject.AddComponent<SpriteRenderer>();headArt.sprite=headSprite;headArt.sharedMaterial=material;
             }
+            var box=ArrowCaps.TailBox();
+            if(box!=null){var tailObject=new GameObject("Box tail");tailObject.transform.SetParent(transform,false);tailArt=tailObject.AddComponent<SpriteRenderer>();tailArt.sprite=box;tailArt.sharedMaterial=material;}
+            dense=width*height>=900;arrowId=arrow.Id;
             mesh.vertices=ribbon.Vertices;mesh.triangles=ribbon.Triangles;
             mesh.bounds=new Bounds(Vector3.zero,Vector3.one*(width+height+arrow.Length)*4);
         }
@@ -77,13 +86,14 @@ namespace ArrowEscape.View
         {
             if(mesh==null)return;
             // Mesh vertex colors need the conversion SpriteRenderer normally supplies.
-            Color vertexTint=QualitySettings.activeColorSpace==ColorSpace.Linear?tint.linear:tint;
+            Color shaded=dense?ArrowCaps.NeighbourShade(tint,arrowId):tint;
+            Color vertexTint=QualitySettings.activeColorSpace==ColorSpace.Linear?shaded.linear:shaded;
             ribbon.Build(distance);
             if(!dedicatedSkinGeometry)
             {
                 for(int i=0;i<colors.Length;i++)colors[i]=vertexTint;
                 // The painted head sprite replaces the ribbon's flat triangle.
-                if(headArt!=null){int h=colors.Length-3;Color clear=vertexTint;clear.a=0;colors[h]=colors[h+1]=colors[h+2]=clear;}
+                if(headArt!=null||headHidden){int h=colors.Length-3;Color clear=vertexTint;clear.a=0;colors[h]=colors[h+1]=colors[h+2]=clear;}
                 mesh.vertices=ribbon.Vertices;mesh.uv=ribbon.UV;mesh.uv2=ribbon.Edges;mesh.uv3=ribbon.SkinTags;mesh.colors=colors;
             }
             if(headArt!=null)
@@ -91,7 +101,12 @@ namespace ArrowEscape.View
                 Vector3[] v=ribbon.Vertices;int h=v.Length-3;Vector2 tip=v[h],back=(v[h+1]+v[h+2])*.5f,dir=tip-back;
                 headArt.transform.localPosition=new Vector3(tip.x,tip.y,-.001f);
                 headArt.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(dir.y,dir.x)*Mathf.Rad2Deg);
-                headArt.color=tint;headArt.sortingOrder=order;headArt.enabled=classicVisible;
+                headArt.color=shaded;headArt.sortingOrder=order;headArt.enabled=classicVisible&&!headHidden;
+            }
+            if(tailArt!=null)
+            {
+                Vector2 tailPoint=ribbon.Point(distance),ahead=ribbon.Point(distance+.02f);
+                ArrowCaps.PlaceTail(tailArt,tailPoint,ahead-tailPoint);tailArt.color=shaded;tailArt.sortingOrder=order;tailArt.enabled=classicVisible;
             }
             renderer.sortingOrder=order;GeometryChanged?.Invoke();
         }

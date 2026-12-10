@@ -19,7 +19,7 @@ namespace ArrowEscape.Tests
                 {
                     var area=(RectTransform)card.Preview.transform.parent;Assert.That(area.name,Is.EqualTo("PreviewArea"));Assert.That(area.GetComponent<UnityEngine.UI.Mask>(),Is.Not.Null);Assert.That(area.anchorMin.y,Is.GreaterThan(.35f));Assert.That(card.Rect.Find("Face/Name"),Is.Not.Null);Assert.That(card.Rect.Find("Face/State"),Is.Not.Null);
                     card.Preview.rectTransform.GetWorldCorners(corners);var box=new Vector3[4];area.GetWorldCorners(box);Assert.That(corners[0].y,Is.GreaterThanOrEqualTo(box[0].y-.01f),card.Item.Id);Assert.That(corners[2].y,Is.LessThanOrEqualTo(box[2].y+.01f),card.Item.Id);
-                    if(ArrowSkinRegistry.Find(card.Item.Id)?.IsElemental==true)Assert.That(card.Preview.texture,Is.TypeOf<RenderTexture>());
+                    if(ShopCard.DesignCard(card.Item.Id)!=null)Assert.That(card.Preview.texture,Is.TypeOf<Texture2D>(),card.Item.Id+": Step 20 finished design card");else if(ArrowSkinRegistry.Find(card.Item.Id)?.IsElemental==true)Assert.That(card.Preview.texture,Is.TypeOf<RenderTexture>());
                 }
             }
         }
@@ -28,7 +28,7 @@ namespace ArrowEscape.Tests
         {
             using(var scene=new EconomyTestScene(withUi:true))
             {
-                scene.Flow.OpenShop();for(int i=0;i<scene.Flow.Shop.Cards.Count;i++){var item=scene.Flow.Shop.Cards[i].Item;if(ArrowSkinRegistry.Find(item.Id)?.IsElemental!=true)continue;scene.Flow.Shop.OpenDetail(i);Assert.That(scene.Flow.Shop.Detail.HasLivePreview,Is.True);var text=scene.Flow.Shop.Detail.Root.GetComponentsInChildren<UnityEngine.UI.Text>().Single(x=>x.name=="Signature");Assert.That(text.text,Is.EqualTo(ArrowSkinRegistry.Find(item.Id).Signature));Assert.That(text.fontStyle,Is.EqualTo(FontStyle.Italic));}
+                scene.Flow.OpenShop();for(int i=0;i<scene.Flow.Shop.Cards.Count;i++){var item=scene.Flow.Shop.Cards[i].Item;if(ArrowSkinRegistry.Find(item.Id)?.IsElemental!=true)continue;scene.Flow.Shop.OpenDetail(i);Assert.That(scene.Flow.Shop.Detail.HasLivePreview||scene.Flow.Shop.Detail.HasStaticPreview,Is.True);var text=scene.Flow.Shop.Detail.Root.GetComponentsInChildren<UnityEngine.UI.Text>().Single(x=>x.name=="Signature");Assert.That(text.text,Is.EqualTo(ArrowSkinRegistry.Find(item.Id).Signature));Assert.That(text.fontStyle,Is.EqualTo(FontStyle.Italic));}
             }
         }
         /// <summary>Each recipe's background is temporary, and Classic returns to Paper.</summary>

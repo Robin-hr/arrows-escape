@@ -4,7 +4,7 @@ using UnityEngine;
 
 namespace ArrowEscape.View
 {
-    /// <summary>Owns generated, mono, non-streamed clips; no imported sound files.</summary>
+    /// <summary>Owns runtime-created mono clips: the composed Candy Pop set (Step 19, <see cref="DesignedSounds"/>) with the procedural synths as fallbacks.</summary>
     public sealed class ProceduralAudio : IDisposable
     {
         private readonly AudioClip[] notes = new AudioClip[MusicScale.NoteCount(SoundDesign.OctaveCount)];
@@ -33,19 +33,19 @@ namespace ArrowEscape.View
                     case SoundCue.Coin: case SoundCue.Purchase: case SoundCue.Button:
                         int ui=(int)sound.Cue-(int)SoundCue.Coin;
                         if(uiUnavailable[ui])return null;
-                        if(uiClips[ui]==null)uiClips[ui]=Create("UI "+ui,ui==2?SynthMath.RenderThud(.04f,SoundDesign.SampleRate):ui==1?GameSounds.CashRegister(SoundDesign.SampleRate):
-                            SynthMath.RenderNote(MusicScale.FrequencyHz(ui==0?8:10,SoundDesign.RootHz),ui==0?.18f:.3f,SoundDesign.SampleRate));
+                        if(uiClips[ui]==null)uiClips[ui]=Create("UI "+ui,DesignedSounds.Samples(ui==2?"button":ui==1?"purchase":"coin")??(ui==2?SynthMath.RenderThud(.04f,SoundDesign.SampleRate):ui==1?GameSounds.CashRegister(SoundDesign.SampleRate):
+                            SynthMath.RenderNote(MusicScale.FrequencyHz(ui==0?8:10,SoundDesign.RootHz),ui==0?.18f:.3f,SoundDesign.SampleRate)));
                         uiUnavailable[ui]=uiClips[ui]==null;return uiClips[ui];
                     case SoundCue.Star:
                         int star = Math.Max(0, Math.Min(2, (sound.ScaleStep - 5) / 2));
                         if (starUnavailable[star]) return null;
-                        if (stars[star] == null) stars[star] = Create("Star " + star,
+                        if (stars[star] == null) stars[star] = Create("Star " + star, DesignedSounds.Samples("star_" + star) ??
                             SynthMath.RenderNote(MusicScale.FrequencyHz(5 + star * 2, SoundDesign.RootHz), .28f, SoundDesign.SampleRate));
                         starUnavailable[star] = stars[star] == null;
                         return stars[star];
                     case SoundCue.Slide:
                         if(unavailable[notes.Length+2])return null;
-                        if(slide==null)slide=Create("Ice slide",SynthMath.RenderSlide(SoundDesign.SlideSeconds,SoundDesign.SampleRate));
+                        if(slide==null)slide=Create("Ice slide",DesignedSounds.Samples("slide")??SynthMath.RenderSlide(SoundDesign.SlideSeconds,SoundDesign.SampleRate));
                         unavailable[notes.Length+2]=slide==null;return slide;
                     case SoundCue.Exit: case SoundCue.Undo: case SoundCue.Hint: case SoundCue.Preview:
                         int step = Math.Max(0, Math.Min(notes.Length - 1, sound.ScaleStep));
@@ -58,21 +58,21 @@ namespace ArrowEscape.View
                         }
                         if (unavailable[step]) return null;
                         if (notes[step] == null)
-                            notes[step] = Create("Pentatonic " + step, SynthMath.RenderNote(
+                            notes[step] = Create("Pentatonic " + step, DesignedSounds.Note(step) ?? SynthMath.RenderNote(
                                 MusicScale.FrequencyHz(step, SoundDesign.RootHz), SoundDesign.NoteSeconds, SoundDesign.SampleRate));
                         unavailable[step] = notes[step] == null;
                         return notes[step];
                     case SoundCue.Blocked:
                         if (unavailable[notes.Length]) return null;
-                        if (thud == null) thud = Create("Blocked", GameSounds.WrongBuzz(SoundDesign.SampleRate));
+                        if (thud == null) thud = Create("Blocked", DesignedSounds.Samples("blocked") ?? GameSounds.WrongBuzz(SoundDesign.SampleRate));
                         unavailable[notes.Length] = thud == null;
                         return thud;
                     case SoundCue.Lose:
-                        if (lose == null) lose = Create("Lose", GameSounds.LoseMusic(SoundDesign.SampleRate));
+                        if (lose == null) lose = Create("Lose", DesignedSounds.Samples("lose") ?? GameSounds.LoseMusic(SoundDesign.SampleRate));
                         return lose;
                     case SoundCue.LevelComplete:
                         if (unavailable[notes.Length + 1]) return null;
-                        if (jingle == null) jingle = Create("Victory fanfare", VictoryMusic.Render(SoundDesign.SampleRate));
+                        if (jingle == null) jingle = Create("Victory fanfare", DesignedSounds.Samples("victory") ?? VictoryMusic.Render(SoundDesign.SampleRate));
                         unavailable[notes.Length + 1] = jingle == null;
                         return jingle;
                     default: return null;

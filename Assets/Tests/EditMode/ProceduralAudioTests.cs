@@ -26,14 +26,15 @@ namespace ArrowEscape.Tests
         [TestCase(0)][TestCase(1)][TestCase(2)][TestCase(3)][TestCase(4)][TestCase(5)]
         [TestCase(6)][TestCase(7)][TestCase(8)][TestCase(9)][TestCase(10)]
         public void NoteSamples(int step)
-        { Check(audio.GetClip(new SoundEvent(SoundCue.Exit,step,.6f)),SynthMath.RenderNote(MusicScale.FrequencyHz(step,SoundDesign.RootHz),SoundDesign.NoteSeconds,SoundDesign.SampleRate)); }
+        { Check(audio.GetClip(new SoundEvent(SoundCue.Exit,step,.6f)),ArrowEscape.View.DesignedSounds.Note(step) ?? SynthMath.RenderNote(MusicScale.FrequencyHz(step,SoundDesign.RootHz),SoundDesign.NoteSeconds,SoundDesign.SampleRate)); }
         /// <summary>Thud and jingle match the pure generated data, including lead silence.</summary>
         [Test] public void OtherClips()
         {
-            Check(audio.GetClip(SoundPlanner.ForBlocked()),GameSounds.WrongBuzz(SoundDesign.SampleRate));
-            Check(audio.GetClip(SoundPlanner.ForLose()),GameSounds.LoseMusic(SoundDesign.SampleRate));
-            Check(audio.GetClip(SoundPlanner.ForUi(UiFeedbackCue.Purchase)),GameSounds.CashRegister(SoundDesign.SampleRate));
-            Check(audio.GetClip(SoundPlanner.ForLevelComplete()),VictoryMusic.Render(SoundDesign.SampleRate));
+            Check(audio.GetClip(SoundPlanner.ForBlocked()),ArrowEscape.View.DesignedSounds.Samples("blocked") ?? GameSounds.WrongBuzz(SoundDesign.SampleRate));
+            Check(audio.GetClip(SoundPlanner.ForLose()),ArrowEscape.View.DesignedSounds.Samples("lose") ?? GameSounds.LoseMusic(SoundDesign.SampleRate));
+            Check(audio.GetClip(SoundPlanner.ForUi(UiFeedbackCue.Purchase)),ArrowEscape.View.DesignedSounds.Samples("purchase") ?? GameSounds.CashRegister(SoundDesign.SampleRate));
+            Check(audio.GetClip(SoundPlanner.ForLevelComplete()),ArrowEscape.View.DesignedSounds.Samples("victory") ?? VictoryMusic.Render(SoundDesign.SampleRate));
+            Assert.That(ArrowEscape.View.DesignedSounds.Samples("victory"), Is.Not.Null, "Step 19 composed victory jingle ships");
         }
         /// <summary>Tonal cues share cached clips and clamp steps.</summary>
         [Test] public void Mapping()

@@ -6,6 +6,8 @@ namespace ArrowEscape.View
     {
         /// <summary>Step 16: the skin drawn with this fire recipe (Phoenix Wing recolours it).</summary>
         public ArrowSkin recolorSkin;
+        /// <summary>Step 20: draw the fire in its deepened colours on the white day board.</summary>
+        public bool recolorLight;
         private MeshRenderer body,halo,head;
         private MaterialPropertyBlock properties;
         private Mesh quad,bodyMesh;
@@ -18,6 +20,8 @@ namespace ArrowEscape.View
         public float Temperature=>temperature;
         /// <summary>Whether the current motion is an exit or return.</summary>
         public bool IsFlying=>flying;
+        /// <summary>True while an undo is carrying the arrow back to its cells.</summary>
+        public bool IsReturning=>returning;
         /// <summary>Switches recipes without scanning child names or creating managed strings.</summary>
         public void SetVisible(bool visible){if(body!=null){body.enabled=halo.enabled=visible;head.enabled=false;}}
         /// <summary>Builds fixed renderers once; the body mesh remains owned by ArrowView.</summary>
@@ -41,7 +45,7 @@ namespace ArrowEscape.View
         public void Apply(Vector2 headPoint,Vector2 direction,float distance,float length,float progress,float clock,bool light,bool lod,bool feedback,Color tint,float alpha,int sorting)
         {
             if(body==null)return;UpdateGeometry(distance);if(flying){if(returning){temperature=Mathf.Sqrt(Mathf.Clamp01(distance/returnDistance));if(distance<=0)EndFlight();}else temperature=Mathf.Max(temperature,ArrowEscape.Core.InfernoDesign.Temperature(progress));}
-            properties.Clear();properties.SetFloat("_Temperature",temperature);properties.SetFloat("_Flying",flying?1:0);properties.SetFloat("_Blocked",impact/.12f);properties.SetFloat("_Clock",clock);properties.SetFloat("_WindowStart",distance);properties.SetFloat("_BodyLength",length);properties.SetFloat("_Lod",lod?1:0);properties.SetFloat("_State",feedback?1:0);properties.SetColor("_StateTint",tint);properties.SetFloat("_Opacity",alpha);if(recolorSkin!=null)recolorSkin.ApplyRecolor(properties);else properties.SetFloat("_Recolor",0);
+            properties.Clear();properties.SetFloat("_Temperature",temperature);properties.SetFloat("_Flying",flying?1:0);properties.SetFloat("_Blocked",impact/.12f);properties.SetFloat("_Clock",clock);properties.SetFloat("_WindowStart",distance);properties.SetFloat("_BodyLength",length);properties.SetFloat("_Lod",lod?1:0);properties.SetFloat("_State",feedback?1:0);properties.SetColor("_StateTint",tint);properties.SetFloat("_Opacity",alpha);if(recolorSkin!=null)recolorSkin.ApplyRecolor(properties,recolorLight);else properties.SetFloat("_Recolor",0);
             Render(halo,2,light,sorting);Render(body,0,light,sorting);
             head.transform.localPosition=headPoint-direction*1.1f;head.transform.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(direction.y,direction.x)*Mathf.Rad2Deg);Render(head,1,light,sorting);head.enabled=false;/* The uniform classic head replaces the flame head. */
         }

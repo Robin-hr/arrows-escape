@@ -63,9 +63,9 @@ namespace ArrowEscape.Tests
                 var badge = scene.Flow.MainMenu.Avatar;
                 foreach (string name in new[] { "PulseRing", "PulseGlow", "Sparkle0" }) Assert.That(badge.transform.Find(name), Is.Null, name);
                 var menu = scene.Flow.MainMenu;
-                Assert.That(((UnityEngine.UI.Image)menu.DailyButton.targetGraphic).color, Is.EqualTo(GlassKit.Teal));
-                Assert.That(((UnityEngine.UI.Image)menu.RewardsButton.targetGraphic).color, Is.EqualTo(GlassKit.Blue));
-                Assert.That(menu.ShopButton.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("Icons3D/i3_shop"));
+                Assert.That(((UnityEngine.UI.Image)menu.DailyButton.targetGraphic).color, Is.EqualTo(MainMenuView.StickerSky));
+                Assert.That(((UnityEngine.UI.Image)menu.RewardsButton.targetGraphic).color, Is.EqualTo(MainMenuView.StickerViolet));
+                Assert.That(menu.ShopButton.transform.Find("Icon").GetComponent<UnityEngine.UI.Image>().sprite.name, Is.EqualTo("icon_shop"));
             }
         }
     }

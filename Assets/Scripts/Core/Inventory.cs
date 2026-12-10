@@ -62,8 +62,8 @@ namespace ArrowEscape.Core
         /// <summary>Step 17: special offers whose free coin gift was claimed (bounded receipts).</summary>
         public List<string> ClaimedOfferIds = new List<string>();
         /// <summary>Retired paid items and their refunds (the thunderbolt arrow, the Step 14H scenic themes and, in Step 16, every background theme).</summary>
-        public static readonly string[] RetiredIds={"thunderbolt_dart","mystic_wood","frozen_cavern","pharaohs_tomb","volcanic_underworld","neon_cyberpunk","cosmic_nebula","grad_midnight","grad_aurora","grad_sunset","grad_lagoon","grad_emerald","grad_rose","geo_crystal","geo_neon","geo_gold"};
-        private static readonly int[] RetiredRefunds={150,200,250,350,400,500,800,150,200,250,300,350,400,900,1200,1500};
+        public static readonly string[] RetiredIds={"thunderbolt_dart","mystic_wood","frozen_cavern","pharaohs_tomb","volcanic_underworld","neon_cyberpunk","cosmic_nebula","grad_midnight","grad_aurora","grad_sunset","grad_lagoon","grad_emerald","grad_rose","geo_crystal","geo_neon","geo_gold","emerald_viper"};
+        private static readonly int[] RetiredRefunds={150,200,250,350,400,500,800,150,200,250,300,350,400,900,1200,1500,300};
         /// <summary>Refunds each retired paid item once and removes it, retaining all unrelated and unknown data.</summary>
         public bool ApplyRetirements()
         {

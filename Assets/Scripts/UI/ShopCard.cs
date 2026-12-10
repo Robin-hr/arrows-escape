@@ -21,6 +21,10 @@ namespace ArrowEscape.UI
         public bool IsSound=>Item!=null&&Item.Slot==ShopSlot.Sound;
         /// <summary>Cards with fixed art (portraits and sounds) never request rendered previews.</summary>
         public bool IsStaticArt=>IsPortrait||IsSound;
+        /// <summary>Step 20: arrows show their finished design card (triangle head, box tail, colours on the white board).</summary>
+        public bool HasDesignCard { get; private set; }
+        /// <summary>The finished design card for an arrow skin, or null.</summary>
+        public static Texture2D DesignCard(string id)=>string.IsNullOrEmpty(id)?null:Resources.Load<Texture2D>("Arrows/Cards/card_"+id);
         /// <summary>The portrait preview for avatar and frame cards, otherwise null.</summary>
         public AvatarBadge Badge=>badge;
         /// <summary>Current state text.</summary>
@@ -53,7 +57,9 @@ namespace ArrowEscape.UI
             var resource=IsStaticArt?null:ArrowSkinResources.Load();var art=resource==null?null:resource.Find(item.Id);
             // Plain colour previews are drawn for the paper board; give them a paper well so dark inks stay visible.
             if(item.Slot==ShopSlot.Arrow&&ArrowSkinRegistry.Find(item.Id)==null)viewport.GetComponent<UnityEngine.UI.Image>().color=ViewTheme.Background;
-            if(!IsStaticArt&&(ArrowSkinRegistry.Find(item.Id)?.IsProcedural==true||(ArrowSkinRegistry.Find(item.Id)!=null&&art!=null&&art.Full!=null)))
+            var design=item.Slot==ShopSlot.Arrow?DesignCard(item.Id):null;
+            if(design!=null){HasDesignCard=true;Preview.texture=design;aspect.aspectRatio=640f/360;viewport.GetComponent<UnityEngine.UI.Image>().color=new Color32(255,247,251,255);}
+            if(!HasDesignCard&&!IsStaticArt&&(ArrowSkinRegistry.Find(item.Id)?.IsProcedural==true||(ArrowSkinRegistry.Find(item.Id)!=null&&art!=null&&art.Full!=null)))
             {
                 var display=UiFactory.Panel("Dark display case",face,new Color32(18,22,28,255));display.GetComponent<UnityEngine.UI.Image>().sprite=SkinCardPulse.CaseSprite;display.GetComponent<UnityEngine.UI.Image>().color=Color.white;display.SetSiblingIndex(0);display.anchorMin=new Vector2(.06f,.36f);display.anchorMax=new Vector2(.94f,.95f);display.offsetMin=display.offsetMax=Vector2.zero;
                 aspect.aspectMode=UnityEngine.UI.AspectRatioFitter.AspectMode.FitInParent;aspect.aspectRatio=ArrowSkinRegistry.Find(item.Id)?.IsProcedural==true?640f/360:art.Full.rect.width/art.Full.rect.height;

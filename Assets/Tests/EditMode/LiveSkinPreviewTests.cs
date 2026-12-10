@@ -22,7 +22,7 @@ namespace ArrowEscape.Tests
             using(var scene=new EconomyTestScene(withUi:true))
             {
                 scene.Bootstrap.ShowLevel(0);int arrows=scene.Game.Session.Board.Arrows.Count,coins=scene.Bootstrap.Inventory.State.Coins,saves=scene.Inventory.Saves;
-                scene.Flow.Shop.Show();scene.Flow.Shop.OpenDetail(1);Assert.That(scene.Flow.Shop.Detail.HasLivePreview,Is.True);scene.Flow.Shop.HandleBack();Assert.That(scene.Flow.Shop.Detail.HasLivePreview,Is.False);
+                scene.Flow.Shop.Show();scene.Flow.Shop.OpenDetail(1);Assert.That(scene.Flow.Shop.Detail.HasLivePreview||scene.Flow.Shop.Detail.HasStaticPreview,Is.True);scene.Flow.Shop.HandleBack();Assert.That(scene.Flow.Shop.Detail.HasLivePreview,Is.False);
                 Assert.That(scene.Game.Session.Board.Arrows.Count,Is.EqualTo(arrows));Assert.That(scene.Bootstrap.Inventory.State.Coins,Is.EqualTo(coins));Assert.That(scene.Inventory.Saves,Is.EqualTo(saves));
             }
         }

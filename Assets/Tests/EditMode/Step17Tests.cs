@@ -17,7 +17,7 @@ namespace ArrowEscape.Tests
             foreach (string id in AllSkins)
             {
                 bool light = SkinBackdrop.LightBoard(id, false);
-                Assert.That(light, Is.EqualTo(SkinBackdrop.DarkArrowSkins.Contains(id)), id + ": dark arrows sit on a light board, bright arrows on a dark one");
+                Assert.That(light, Is.True, id + ": Step 20 white boards by day for every style");
                 Color face = SkinBackdrop.ArrowFace(id, light);
                 for (int key = 0; key < 8; key++)
                 {
@@ -48,9 +48,8 @@ namespace ArrowEscape.Tests
                 Assert.That(scene.Hud.Hud.IsNight, Is.True, "banners follow the board");
                 scene.Hud.ToggleNight(); Assert.That(scene.Board.IsLightBoard, Is.True); Assert.That(view.BaseColor, Is.EqualTo(ViewTheme.ArrowColor));
                 scene.Bootstrap.Inventory.Shop.AddCoins(2000); scene.Bootstrap.Inventory.TryBuy("frostbite"); scene.Bootstrap.Inventory.TryEquip("frostbite");
-                Assert.That(scene.Board.IsLightBoard, Is.False);
-                scene.Hud.ToggleNight(); Assert.That(scene.Board.IsLightBoard, Is.False, "glowing arrows always stay on a dark board");
-                StringAssert.Contains("dark board", scene.Hud.Hud.NoteText.text);
+                Assert.That(scene.Board.IsLightBoard, Is.True, "Step 20: white board by day");
+                scene.Hud.ToggleNight(); Assert.That(scene.Board.IsLightBoard, Is.False, "night mode still gives the dark board");
             }
         }
 

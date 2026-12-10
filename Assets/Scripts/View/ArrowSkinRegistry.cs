@@ -12,7 +12,6 @@ namespace ArrowEscape.View
             new ArrowSkin("obsidian_shard",5,"#14151A","#6E7BFF",4,.45f),
             new ArrowSkin("chromium_spike",6,"#C9D1D9","#FF7AE6",5,.55f),
             new ArrowSkin("celestial_quill",7,"#FFD86B","#FFF6D5",2.7f,.9f),
-            new ArrowSkin("emerald_viper",8,"#18C37E","#0B6E4F",4,.65f),
             new ArrowSkin("crimson_relic",9,"#C8102E","#FF6B7A",1.6f,.65f),
             new ArrowSkin("cyber_pulsar",2,"#00FF9C","#0AFFD5",1.3f,.3f,"Digital pulses race along its grid."),
             new ArrowSkin("sonic_boom",0,"#E8F4FF","#7FB8FF",2.2f,.5f,"Breaks the sound barrier in a burst of wind."),
@@ -27,6 +26,8 @@ namespace ArrowEscape.View
         /// <summary>Read-only implemented recipes.</summary>
         public static IReadOnlyList<ArrowSkin> All { get; }=System.Array.AsReadOnly(skins);
         /// <summary>Null indicates Classic or a not-yet-built tint fallback.</summary>
-        public static ArrowSkin Find(string id){for(int i=0;i<skins.Length;i++)if(skins[i].Id==id)return skins[i];return null;}
+        public static ArrowSkin Find(string id){for(int i=0;i<skins.Length;i++)if(skins[i].Id==id)return skins[i];return id==Viper.Id?Viper:null;}
+        // Step 19: the green snake arrow left the shop (user); its Rare #8 recipe stays as the shared reference for Spore Needle.
+        private static readonly ArrowSkin Viper=new ArrowSkin("emerald_viper",8,"#18C37E","#0B6E4F",4,.65f);
     }
 }

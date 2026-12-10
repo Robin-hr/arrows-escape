@@ -146,8 +146,8 @@ namespace ArrowEscape.View
         {
             var boot = GetComponent<GameBootstrap>(); if (boot != null && boot.Settings != null && !boot.Settings.Model.SoundEnabled) return;
             if (!Application.isPlaying) return;
-            if (unlockClip == null) { var u = GameSounds.Unlock(SoundDesign.SampleRate); unlockClip = AudioClip.Create("Unlock", u.Length, 1, SoundDesign.SampleRate, false); unlockClip.SetData(u, 0); }
-            if (rattleClip == null) { var r = GameSounds.LockRattle(SoundDesign.SampleRate); rattleClip = AudioClip.Create("Padlock rattle", r.Length, 1, SoundDesign.SampleRate, false); rattleClip.SetData(r, 0); }
+            if (unlockClip == null) { var u = DesignedSounds.Samples("unlock") ?? GameSounds.Unlock(SoundDesign.SampleRate); unlockClip = AudioClip.Create("Unlock", u.Length, 1, SoundDesign.SampleRate, false); unlockClip.SetData(u, 0); }
+            if (rattleClip == null) { var r = DesignedSounds.Samples("rattle") ?? GameSounds.LockRattle(SoundDesign.SampleRate); rattleClip = AudioClip.Create("Padlock rattle", r.Length, 1, SoundDesign.SampleRate, false); rattleClip.SetData(r, 0); }
             if (audioSource == null) { audioSource = gameObject.AddComponent<AudioSource>(); audioSource.playOnAwake = false; audioSource.spatialBlend = 0; }
             audioSource.PlayOneShot(unlock ? unlockClip : rattleClip, unlock ? .9f : .8f);
         }

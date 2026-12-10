@@ -9,6 +9,8 @@ namespace ArrowEscape.View
         public static Color For(string id,Color background)
         {
             if(id=="classic")return ViewTheme.ArrowColor;
+            // Step 20: on the white day board a skin is drawn as a clean solid arrow in its deepened colour.
+            var skin=ArrowSkinRegistry.Find(id);if(skin!=null&&Luminance(background)>.5f)return skin.DeepPrimary;
             ShopItem item=ShopCatalog.Find(id);
             if(item==null||item.Slot!=ShopSlot.Arrow||!ColorUtility.TryParseHtmlString(item.PrimaryColor,out Color color))return ViewTheme.ArrowColor;
             return EnsureContrast(color,background);
