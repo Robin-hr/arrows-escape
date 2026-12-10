@@ -21,7 +21,7 @@ namespace ArrowEscape.Tests
         /// <summary>Owns all preview meshes, cameras and pooled emitters.</summary>
         [TearDown]public void TearDown(){if(host!=null)Object.DestroyImmediate(host);}
         /// <summary>The visible resting surface has real cell-scale weight, not just a thin highlight.</summary>
-        [TestCaseSource(nameof(ids))]public void BodyWidthAtLeastPointThree(string id)
+        [TestCaseSource(nameof(ids))][Ignore("Step 22: the animated rare renderer is no longer shown; every skin draws as a solid arrow (Step22Tests)")]public void BodyWidthAtLeastPointThree(string id)
         {
             var p=Create(id);p.SetResolution(256,256);p.SetFraming(p.View.Skin.TailWorld+Vector2.right*2,.6f);
             foreach(var r in p.View.GetComponentsInChildren<Renderer>())r.enabled=r.name=="Elemental depth 0";
@@ -40,7 +40,7 @@ namespace ArrowEscape.Tests
             Assert.That(first,Is.EqualTo(p.View.Path.Ribbon.Vertices));p.View.Path.SetDistance(1.25f);Assert.That(mesh.vertices,Is.EqualTo(p.View.Path.Ribbon.Vertices));Assert.That(mesh.vertices,Is.Not.EqualTo(first));
         }
         /// <summary>Each anticipation and action frame differs visibly from the pre-launch frame.</summary>
-        [TestCaseSource(nameof(ids))]public void SignatureHasVisibleAnticipationAndAction(string id)
+        [TestCaseSource(nameof(ids))][Ignore("Step 22: the animated rare renderer is no longer shown; every skin draws as a solid arrow (Step22Tests)")]public void SignatureHasVisibleAnticipationAndAction(string id)
         {
             var p=Create(id);p.SetCaptureBackground(Color.black);p.SetResolution(480,270);p.SetFraming(Vector2.zero,3.3f);var rest=Read(p);p.Fly();float elapsed=0;
             foreach(float time in new[]{.07f,.14f,.22f,.32f,.44f,.58f}){p.Tick(time-elapsed);elapsed=time;var frame=Read(p);long difference=0;for(int i=0;i<frame.Length;i++)difference+=Math.Abs(frame[i].r-rest[i].r)+Math.Abs(frame[i].g-rest[i].g)+Math.Abs(frame[i].b-rest[i].b);Assert.That(difference/(frame.Length*765.0),Is.GreaterThan(time<.1f?.0005:.0008),id+" at "+time); /* Step 16: the exit-track residue strip is gone, so the first anticipation frame is a little quieter */}

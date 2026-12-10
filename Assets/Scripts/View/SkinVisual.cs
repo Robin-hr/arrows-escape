@@ -29,13 +29,6 @@ namespace ArrowEscape.View
         private int order;
         /// <summary>Heads draw above board effects so no board layer can cover them.</summary>
         public const int HeadSortingOffset=50;
-        private static Material headMaterial;
-        // Plain sprite material of its own: previews give the path a glow material that cannot draw sprite art.
-        private static Material HeadMaterial(Sprite sprite)
-        {
-            if(headMaterial==null)headMaterial=new Material(Shader.Find("Sprites/Default")){name="Uniform head sprites",hideFlags=HideFlags.HideAndDontSave};
-            if(sprite!=null)headMaterial.mainTexture=sprite.texture;return headMaterial;
-        }
         /// <summary>The classic painted head every skin wears, so all arrows share one head shape and size (Step 14I).</summary>
         public SpriteRenderer UniformHead=>uniformHead;
         /// <summary>Head colour for a skin: its body colour, lifted slightly so the shaded head reads on dark boards.</summary>
@@ -63,7 +56,7 @@ namespace ArrowEscape.View
             if(inferno!=null){inferno.recolorSkin=skin.Index==1&&(skin.Recolor||lightBoard)?skin:null;inferno.recolorLight=lightBoard;}
             if(skin.IsElemental&&skin.Index!=1&&elemental==null){elemental=visuals.gameObject.AddComponent<ElementalVisual>();elemental.Initialize(owner.Path!=null?owner.Path.RibbonMesh:singleMesh,owner.Path!=null?owner.Path.Ribbon:single,owner.Arrow.Id);}
             if(skin.IsRare&&rare==null){rare=visuals.gameObject.AddComponent<ElementalVisual>();rare.Initialize(owner.Path!=null?owner.Path.RibbonMesh:singleMesh,owner.Path!=null?owner.Path.Ribbon:single,owner.Arrow.Id,true);}
-            visuals.gameObject.SetActive(true);if(owner.Path!=null){owner.Path.SetClassicVisible(flat);owner.Path.SetClassicHeadHidden(flat);}else owner.SpriteRenderer.enabled=false;
+            visuals.gameObject.SetActive(!(flat&&owner.Path==null));if(owner.Path!=null){owner.Path.SetClassicVisible(flat);owner.Path.SetClassicHeadHidden(flat);}else owner.SpriteRenderer.enabled=flat;
             body.sharedMaterial=SkinMaterials.Ribbon(skin,light);halo.sharedMaterial=SkinMaterials.Glow(light);head.sharedMaterial=tail.sharedMaterial=SkinMaterials.Art(light);
             var resources=ArrowSkinResources.Load();var art=resources==null?null:resources.Find(skin.Id);
             head.sprite=art?.Head;tail.sprite=art?.Tail;
@@ -84,9 +77,9 @@ namespace ArrowEscape.View
             halo=MeshChild("Soft halo",mesh);body=MeshChild("Patterned body",mesh);
             head=SpriteChild("Reference head");tail=SpriteChild("Reference tail");
             var classicHead=owner.Path!=null?owner.Path.HeadArt:null;
-            if(classicHead!=null){uniformHead=SpriteChild("Uniform classic head");uniformHead.sprite=classicHead.sprite;uniformHead.sharedMaterial=HeadMaterial(classicHead.sprite);}
+            if(classicHead!=null){uniformHead=SpriteChild("Uniform classic head");uniformHead.sprite=classicHead.sprite;uniformHead.sharedMaterial=ArrowCaps.SpriteMaterial(classicHead.sprite.texture);}
             var box=ArrowCaps.TailBox();
-            if(box!=null&&owner.Path!=null){boxTail=SpriteChild("Box tail");boxTail.sprite=box;boxTail.sharedMaterial=HeadMaterial(box);}
+            if(box!=null&&owner.Path!=null){boxTail=SpriteChild("Box tail");boxTail.sprite=box;boxTail.sharedMaterial=ArrowCaps.SpriteMaterial(box.texture);}
         }
         private MeshRenderer MeshChild(string name,Mesh mesh)
         {var go=new GameObject(name);go.transform.SetParent(visuals,false);go.AddComponent<MeshFilter>().sharedMesh=mesh;return go.AddComponent<MeshRenderer>();}
@@ -110,8 +103,8 @@ namespace ArrowEscape.View
         private static void RefreshArt(SpriteRenderer renderer,MaterialPropertyBlock block)
         {block.Clear();if(renderer.sprite!=null)block.SetTexture("_MainTex",renderer.sprite.texture);block.SetFloat("_Art",1);block.SetColor("_Tint",Color.white);renderer.SetPropertyBlock(block);}
         private void OnGeometry(){if(Skin!=null)Apply();}
-        /// <summary>Step 20: on the white day board a skin is a clean solid arrow (the classic ribbon in its deepened colour) with its own triangle head and the box tail; the animated effects are kept for the night board.</summary>
-        public bool Flat=>light&&owner!=null&&owner.Path!=null&&Skin!=null;
+        /// <summary>Step 20/22: every skin, by day AND by night, is a clean solid arrow (the classic ribbon in the skin colour) with its own triangle head and the box tail. The animated effect renderers are never shown on the board (players read them as broken arrows).</summary>
+        public bool Flat=>owner!=null&&Skin!=null;
         private void Apply()
         {
             if(Skin==null||body==null)return;
@@ -121,7 +114,7 @@ namespace ArrowEscape.View
                 body.enabled=halo.enabled=head.enabled=tail.enabled=false;if(boxTail!=null)boxTail.enabled=false;
                 if(inferno!=null)inferno.SetVisible(false);if(elemental!=null)elemental.SetVisible(false);if(rare!=null)rare.SetVisible(false);
                 // Hidden effects still finish an undo return so night mode resumes from rest.
-                if(owner.Path.Distance<=0){if(inferno!=null&&inferno.IsReturning)inferno.EndFlight();if(elemental!=null&&elemental.IsReturning)elemental.EndFlight();if(rare!=null&&rare.IsReturning)rare.EndFlight();}
+                if(owner.Path!=null?owner.Path.Distance<=0:owner.Offset.sqrMagnitude<1e-8f){if(inferno!=null&&inferno.IsReturning)inferno.EndFlight();if(elemental!=null&&elemental.IsReturning)elemental.EndFlight();if(rare!=null&&rare.IsReturning)rare.EndFlight();}
                 return;
             }
             bool procedural=Skin.IsProcedural;body.enabled=halo.enabled=!procedural;head.enabled=tail.enabled=false;
@@ -136,13 +129,13 @@ namespace ArrowEscape.View
             // Skin-specific head and tail art stay hidden: every skin wears the classic head and the ribbon's round tail.
             head.enabled=tail.enabled=false;
         }
-        /// <summary>Head and tail colour: the skin colour, pushed to at least 3:1 contrast on the white day board.</summary>
-        public static Color CapColor(ArrowSkin skin,bool lightBoard)=>skin==null?Color.white:lightBoard?skin.DeepPrimary:HeadColor(skin);
+        /// <summary>Head and tail colour = the ribbon colour: the deepened skin colour by day, the skin's bright colour by night.</summary>
+        public static Color CapColor(ArrowSkin skin,bool lightBoard)=>skin==null?Color.white:SkinBackdrop.ArrowFace(skin.Id,lightBoard);
         private void ApplyUniformHead()
         {
             if(uniformHead==null||owner.Path==null)return;
             var own=ArrowCaps.Head(Skin.Id);var classic=owner.Path.HeadArt!=null?owner.Path.HeadArt.sprite:null;
-            uniformHead.sprite=own!=null?own:classic;
+            var sprite=own!=null?own:classic;if(uniformHead.sprite!=sprite){uniformHead.sprite=sprite;if(sprite!=null)uniformHead.sharedMaterial=ArrowCaps.SpriteMaterial(sprite.texture);}
             if(boxTail!=null)
             {
                 Vector2 tailPoint=TailLocal();ArrowCaps.PlaceTail(boxTail,tailPoint,TailDirection());boxTail.transform.localScale=Vector3.one*.7f;

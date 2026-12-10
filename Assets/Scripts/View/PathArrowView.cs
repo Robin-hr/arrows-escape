@@ -70,10 +70,10 @@ namespace ArrowEscape.View
             if(headSprite!=null)
             {
                 var headObject=new GameObject("Arrow head art");headObject.transform.SetParent(transform,false);
-                headArt=headObject.AddComponent<SpriteRenderer>();headArt.sprite=headSprite;headArt.sharedMaterial=material;
+                headArt=headObject.AddComponent<SpriteRenderer>();headArt.sprite=headSprite;headArt.sharedMaterial=ArrowCaps.SpriteMaterial(headSprite.texture)??material;
             }
             var box=ArrowCaps.TailBox();
-            if(box!=null){var tailObject=new GameObject("Box tail");tailObject.transform.SetParent(transform,false);tailArt=tailObject.AddComponent<SpriteRenderer>();tailArt.sprite=box;tailArt.sharedMaterial=material;}
+            if(box!=null){var tailObject=new GameObject("Box tail");tailObject.transform.SetParent(transform,false);tailArt=tailObject.AddComponent<SpriteRenderer>();tailArt.sprite=box;tailArt.sharedMaterial=ArrowCaps.SpriteMaterial(box.texture)??material;}
             dense=width*height>=900;arrowId=arrow.Id;
             mesh.vertices=ribbon.Vertices;mesh.triangles=ribbon.Triangles;
             mesh.bounds=new Bounds(Vector3.zero,Vector3.one*(width+height+arrow.Length)*4);

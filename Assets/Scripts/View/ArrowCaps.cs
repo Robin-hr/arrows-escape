@@ -17,6 +17,19 @@ namespace ArrowEscape.View
         /// <summary>How far the box reaches past the tail point toward the head.</summary>
         public const float TailForward = .07f;
         private static readonly Dictionary<string, Sprite> heads = new Dictionary<string, Sprite>();
+        private static readonly Dictionary<Texture, Material> materials = new Dictionary<Texture, Material>();
+
+        /// <summary>
+        /// Step 22: one sprite material per texture. Head and tail sprites that shared a material were batched with the
+        /// wrong texture (the classic triangle head drew as the square tail box on every arrow).
+        /// </summary>
+        public static Material SpriteMaterial(Texture texture)
+        {
+            if (texture == null) return null;
+            if (materials.TryGetValue(texture, out var found) && found != null) return found;
+            var material = new Material(Shader.Find("Sprites/Default")) { name = "Arrow cap " + texture.name, hideFlags = HideFlags.HideAndDontSave, mainTexture = texture };
+            materials[texture] = material; return material;
+        }
         private static Sprite tail;
 
         /// <summary>The skin's own triangle head, or null when it has none (classic keeps its painted head).</summary>

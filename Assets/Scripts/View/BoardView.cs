@@ -59,7 +59,8 @@ namespace ArrowEscape.View
             if(ArrowSkinRegistry.Find(id)?.PrefersDarkBoard==true&&director?.InfernoLightOverride!=null)light=director.InfernoLightOverride.Value;
             else if(wasFire&&ArrowSkinRegistry.Find(id)?.PrefersDarkBoard!=true)director?.ResetInfernoOverride();
             lightBoard=light;
-            if(ArrowSkinRegistry.Find(id)==null)SetNormalArrowColor(ClassicInk);
+            // Step 22: a skin's ribbon wears the same face colour by day and night (deepened on white, bright on the night board).
+            if(ArrowSkinRegistry.Find(id)==null)SetNormalArrowColor(ClassicInk);else SetNormalArrowColor(SkinBackdrop.ArrowFace(id,light));
             foreach(var pair in arrowViews)if(pair.Value!=null)pair.Value.SetSkin(id,light);
             foreach(var pair in releasedViews)if(pair.Value!=null)pair.Value.SetSkin(id,light);
             GetComponent<CameraFitter>()?.ApplyBackground();ApplyDotStyle();
