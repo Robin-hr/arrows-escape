@@ -72,9 +72,9 @@ namespace ArrowEscape.EditorTools
         }
 
         /// <summary>Release version shown in stores and in the APK.</summary>
-        public const string Version = "0.6.3";
+        public const string Version = "0.6.4";
         /// <summary>Android version code (increase for every upload).</summary>
-        public const int AndroidVersionCode = 9;
+        public const int AndroidVersionCode = 10;
 
         // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (ads, Step 19) and edge-to-edge drawing,
         // iOS full screen, desktop portrait windows that can be resized.
@@ -121,11 +121,40 @@ namespace ArrowEscape.EditorTools
 
         private static void ApplySplash()
         {
-            PlayerSettings.SplashScreen.backgroundColor = new Color32(127, 205, 255, 255);   // Candy Pop sky
+            // Step 23: a designed Arrows Escape splash (candy sky, logo, candy arrows) instead of a plain blue screen.
+            // The same art is the Android static splash (shown while the engine loads) and the in-engine splash
+            // background, so the phone goes splash -> candy loader -> home with no blank colour in between.
+            PlayerSettings.SplashScreen.backgroundColor = new Color32(118, 194, 238, 255);   // top colour of the splash art
+            var art = SplashArt();
             try { PlayerSettings.SplashScreen.showUnityLogo = false; } catch (Exception) { /* license may require the logo */ }
-            // Step 21: no Unity splash at all (it was an empty blue screen). The phone's own launch splash
-            // goes straight to the game's candy loader, then home.
-            try { PlayerSettings.SplashScreen.show = false; } catch (Exception) { /* license may require the splash */ }
+            PlayerSettings.SplashScreen.logos = new PlayerSettings.SplashScreenLogo[0];
+            PlayerSettings.SplashScreen.overlayOpacity = 0f;
+            PlayerSettings.SplashScreen.animationMode = PlayerSettings.SplashScreen.AnimationMode.Static;
+            PlayerSettings.SplashScreen.blurBackgroundImage = false;
+            PlayerSettings.SplashScreen.background = art; PlayerSettings.SplashScreen.backgroundPortrait = art;
+            try { PlayerSettings.SplashScreen.show = art != null; } catch (Exception) { /* license may require the splash */ }
+            PlayerSettings.Android.splashScreenScale = AndroidSplashScreenScale.ScaleToFill;
+            var settings = new SerializedObject(Unsupported.GetSerializedAssetInterfaceSingleton("PlayerSettings"));
+            var image = settings.FindProperty("androidSplashScreen");
+            if (image != null) { image.objectReferenceValue = art != null ? art.texture : null; settings.ApplyModifiedPropertiesWithoutUndo(); }
+        }
+
+        /// <summary>Step 23 splash art path (portrait, 1080x2340).</summary>
+        public const string SplashArtPath = "Assets/Art/Splash/splash_portrait.png";
+
+        /// <summary>Imports the splash art as a full-size, uncompressed sprite and returns it.</summary>
+        public static Sprite SplashArt()
+        {
+            var importer = AssetImporter.GetAtPath(SplashArtPath) as TextureImporter;
+            if (importer == null) return null;
+            bool dirty = importer.textureType != TextureImporterType.Sprite || importer.maxTextureSize < 4096 || importer.textureCompression != TextureImporterCompression.Uncompressed || importer.mipmapEnabled;
+            if (dirty)
+            {
+                importer.textureType = TextureImporterType.Sprite; importer.spriteImportMode = SpriteImportMode.Single;
+                importer.maxTextureSize = 4096; importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.mipmapEnabled = false; importer.alphaIsTransparency = false; importer.SaveAndReimport();
+            }
+            return AssetDatabase.LoadAssetAtPath<Sprite>(SplashArtPath);
         }
 
         private static void ApplyBrandImports()

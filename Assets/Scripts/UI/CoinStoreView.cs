@@ -125,7 +125,7 @@ namespace ArrowEscape.UI
             var service = StorePurchases.Service;
             if (service != null && service.IsAvailable) { service.Buy(id, result => OnResult(pack, result)); return; }
             // Editor and development builds simulate a successful payment so the flow can be tested end to end.
-            if (EconomyConfig.DeveloperGrantEnabled) { Deliver(pack, "TEST PURCHASE\n"); return; }
+            if (EconomyConfig.DeveloperGrantEnabled || CoinStoreCatalog.FreeDuringTesting) { Deliver(pack, "FREE TEST PURCHASE\n"); return; }
             Notice("PAYMENTS OPEN SOON\nCoin packs arrive next update", "icon_coin");
         }
 
@@ -265,7 +265,7 @@ namespace ArrowEscape.UI
             RestoreButton = PillButton(row, "Restore Purchases", MainMenuView.StickerViolet, new Vector2(0, 30), new Vector2(460, 96), out var label);
             label.fontSize = label.resizeTextMaxSize = 34;
             RestoreButton.onClick.AddListener(Restore);
-            var note = BrandArt.Text("Note", row, "Prices in INR. Payments are processed securely by Google Play.", 24, new Vector2(960, 40), new Vector2(0, -50), Color.white);
+            var note = BrandArt.Text("Note", row, CoinStoreCatalog.FreeDuringTesting ? "Testing build: every purchase is free. No payment is taken." : "Prices in INR. Payments are processed securely by Google Play.", 24, new Vector2(960, 40), new Vector2(0, -50), Color.white);
             note.horizontalOverflow = HorizontalWrapMode.Wrap; note.fontSize = 26;
             note.GetComponent<UnityEngine.UI.Outline>().enabled = false;
             var soft = note.gameObject.AddComponent<UnityEngine.UI.Shadow>(); soft.effectColor = new Color(.17f, .11f, .32f, .55f); soft.effectDistance = new Vector2(0, -2);

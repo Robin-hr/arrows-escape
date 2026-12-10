@@ -920,3 +920,11 @@ The board is cleared when no arrows remain.
 - Night mode: `SkinVisual.Flat` is now always on for skins (day AND night, path and one-cell arrows). The animated effect renderers (elemental/inferno/rare) are never shown on the board. `BoardView.SetArrowSkin` sets each skin's ribbon to `SkinBackdrop.ArrowFace(id, light)` (deepened on white, bright on night), and `SkinVisual.CapColor` uses the same face colour for heads and tails.
 - `Step22Tests.SameArrowShapeByDayAndNight` locks this for classic + all 18 skins. RareR1 pixel tests of the old renderer are ignored with a Step 22 reason.
 - Version 0.6.3 / code 9.
+
+## Step 23: studio policy pages, designed splash, free test purchases, Play internal testing
+- `AppInfo.PrivacyPolicyUrl` / `TermsUrl` = https://sssss.co.in/arrows-escape/privacy.html and terms.html (Settings links; also use these in Play Console).
+- Splash: art at Assets/Art/Splash/splash_portrait.png (1080x2340, from /home/claude/splash/splash.html: candy sky, logo, candy arrows, "TAP · SLIDE · ESCAPE!", SENSETRONIX). `ReleaseSetup.ApplySplash` sets it as the Android static splash (`androidSplashScreen`, ScaleToFill, shown while the engine loads, replacing the plain blue window) and as the Unity splash background (no logos, static, no overlay). Background colour = art top colour (118,194,238).
+- `CoinStoreCatalog.FreeDuringTesting = true`: every Coin Store purchase is delivered free ("FREE TEST PURCHASE"), footer says so. Set false when Google Play Billing is connected.
+- Play Console: app "Arrows Keymaster: Arrow Puzzle" (com.hebrusrobin.arrowskeymaster, app id 4976093368618050201, still a draft for production). Internal testing track 4701096940011177692, testers = TestersFamily list; release 10 (0.6.4) published 2026-12-10. Join link: https://play.google.com/apps/internaltest/4701096940011177692
+- AAB upload trick (75 MB, browser tools cap ~10 MB per file): split the .aab into 9 MB parts, upload each into hidden file inputs on the Play release page with Claude in Chrome, join them in-page into one File, verify SHA-256, assign it to the page's `.aab` input via DataTransfer and dispatch change.
+- Version 0.6.4 / code 10.

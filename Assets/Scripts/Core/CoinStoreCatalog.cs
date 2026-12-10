@@ -47,6 +47,11 @@ namespace ArrowEscape.Core
         public const string NoAdsId = "remove_ads";
         /// <summary>Coins for one rewarded video.</summary>
         public const int FreeVideoCoins = 50;
+        /// <summary>
+        /// Step 23: while the game is in Google Play internal testing (payments not connected yet), every Coin Store
+        /// purchase is delivered free. Set to false when Google Play Billing is connected.
+        /// </summary>
+        public const bool FreeDuringTesting = true;
         /// <summary>Rewarded coin videos per day.</summary>
         public const int FreeVideosPerDay = 5;
 
