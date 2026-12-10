@@ -8,6 +8,6 @@ namespace ArrowEscape.Core
         /// <summary>Step 16: terms and conditions page (linked from Settings and the store listing).</summary>
         public const string TermsUrl = "https://sssss.co.in/arrows-escape/terms.html";
         /// <summary>Version label shown in Settings (matches the player build version).</summary>
-        public const string Version = "0.6.4";
+        public const string Version = "0.6.5";
     }
 }

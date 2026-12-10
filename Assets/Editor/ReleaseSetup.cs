@@ -21,7 +21,7 @@ namespace ArrowEscape.EditorTools
         /// <summary>Publisher name.</summary>
         public const string CompanyName = "Sensetronix";
         /// <summary>Package / bundle identifier.</summary>
-        public const string ApplicationId = "com.hebrusrobin.arrowskeymaster";
+        public const string ApplicationId = "in.co.sssss.arrowsescape";   // Step 24: studio domain package (new Play app)
 
         static ReleaseSetup() { EditorApplication.delayCall += AutoApply; }
 
@@ -72,9 +72,9 @@ namespace ArrowEscape.EditorTools
         }
 
         /// <summary>Release version shown in stores and in the APK.</summary>
-        public const string Version = "0.6.4";
+        public const string Version = "0.6.5";
         /// <summary>Android version code (increase for every upload).</summary>
-        public const int AndroidVersionCode = 10;
+        public const int AndroidVersionCode = 11;
 
         // Step 14N cross-platform settings: Android IL2CPP ARM64 with internet (ads, Step 19) and edge-to-edge drawing,
         // iOS full screen, desktop portrait windows that can be resized.
